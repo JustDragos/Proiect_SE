@@ -31,9 +31,14 @@
     (retract ?tp)
     (assert (timp (valoare ?nt)))
     (retract ?tc) ; pentru a nu intra in bucla infinita
-    ; stop when the scenario has no more frames (no hand-counted rule budget)
-    (if (not (load-facts (sym-cat ?*perceptsDir* "t" ?nt ".clp")))
-     then (printout t "   PERCEPT-MANAGER: no frame t" ?nt ".clp - end of scenario" crlf)
+    ; stop when the scenario has no more frames (no hand-counted rule budget).
+    ; Probe the file with open first: in CLIPS 6.4 a failing load-facts prints an error and
+    ; returns no usable value, so the run would never halt (it only worked on older/Fuzzy CLIPS).
+    (bind ?frame (sym-cat ?*perceptsDir* "t" ?nt ".clp"))
+    (if (open ?frame frame-probe "r")
+     then (close frame-probe)
+          (load-facts ?frame)
+     else (printout t "   PERCEPT-MANAGER: no frame t" ?nt ".clp - end of scenario" crlf)
           (halt))
 ;    (printout t "   DRIVER-AGENT: facts: " crlf)
 ;    (facts AGENT)
