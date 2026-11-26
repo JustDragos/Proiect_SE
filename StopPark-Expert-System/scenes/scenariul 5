@@ -1,0 +1,83 @@
+scenariul 5: Drum de munte: curba, ceata, panta, tunel
+format: cadrul k: oprire=da|nu stationare=da|nu
+
+cadrul 1: oprire=da stationare=da
+    viteza 45 km/h
+    loc liber la bordura din dreapta
+    curba, vizibilitate 90 m (buna)
+cadrul 2: oprire=da stationare=da
+    viteza 42 km/h
+    loc liber la bordura din dreapta
+    curba, vizibilitate 80 m (buna)
+cadrul 3: oprire=da stationare=da
+    viteza 40 km/h
+    loc liber la bordura din dreapta
+    curba, vizibilitate 70 m (buna)
+cadrul 4: oprire=da stationare=da
+    viteza 36 km/h
+    loc liber la bordura din dreapta
+    curba, vizibilitate 60 m (buna)
+cadrul 5: oprire=nu stationare=nu
+    viteza 32 km/h
+    loc liber la bordura din dreapta
+    curba, vizibilitate 45 m (redusa)
+cadrul 6: oprire=nu stationare=nu
+    viteza 30 km/h
+    loc liber la bordura din dreapta
+    curba, vizibilitate 35 m (redusa)
+cadrul 7: oprire=nu stationare=nu
+    viteza 30 km/h
+    loc liber la bordura din dreapta
+    curba, vizibilitate 30 m (redusa)
+cadrul 8: oprire=nu stationare=nu
+    viteza 30 km/h
+    loc liber la bordura din dreapta
+    curba, vizibilitate 30 m (redusa)
+cadrul 9: oprire=nu stationare=nu
+    viteza 32 km/h
+    loc liber la bordura din dreapta
+    curba, vizibilitate 32 m (redusa)
+cadrul 10: oprire=da stationare=da
+    viteza 30 km/h
+    loc liber la bordura din dreapta
+    ceata, vizibilitate 20 m (momeala: ceata singura nu interzice)
+cadrul 11: oprire=da stationare=da
+    viteza 30 km/h
+    loc liber la bordura din dreapta
+    ceata, vizibilitate 20 m (momeala: ceata singura nu interzice)
+cadrul 12: oprire=da stationare=da
+    viteza 30 km/h
+    loc liber la bordura din dreapta
+    ceata, vizibilitate 20 m (momeala: ceata singura nu interzice)
+cadrul 13: oprire=da stationare=da
+    viteza 35 km/h
+    loc liber la bordura din dreapta
+    panta, vizibilitate 70 m (buna)
+cadrul 14: oprire=da stationare=da
+    viteza 40 km/h
+    loc liber la bordura din dreapta
+    panta, vizibilitate 70 m (buna)
+cadrul 15: oprire=da stationare=da
+    viteza 38 km/h
+    loc liber la bordura din dreapta
+    panta, vizibilitate 70 m (buna)
+cadrul 16: oprire=nu stationare=nu
+    viteza 34 km/h
+    loc liber la bordura din dreapta
+    panta, vizibilitate 20 m (redusa)
+cadrul 17: oprire=nu stationare=nu
+    viteza 32 km/h
+    loc liber la bordura din dreapta
+    panta, vizibilitate 20 m (redusa)
+cadrul 18: oprire=nu stationare=nu
+    viteza 35 km/h
+    loc liber la bordura din dreapta
+    in tunel
+cadrul 19: oprire=nu stationare=nu
+    viteza 40 km/h
+    loc liber la bordura din dreapta
+    in tunel
+cadrul 20: oprire=nu stationare=nu
+    viteza 40 km/h
+    loc liber la bordura din dreapta
+    in tunel

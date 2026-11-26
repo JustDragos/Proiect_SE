@@ -1,0 +1,89 @@
+scenariul 3: Transport public: statie de tramvai, linii de tramvai, statie de autobuz
+format: cadrul k: oprire=da|nu stationare=da|nu
+
+cadrul 1: oprire=da stationare=da
+    viteza 40 km/h
+    loc liber la bordura din dreapta
+    statie de tramvai la 39.0 m (right_front, departe)
+    tramvai pe banda din stanga, la 40 m
+cadrul 2: oprire=da stationare=da
+    viteza 40 km/h
+    loc liber la bordura din dreapta
+    statie de tramvai la 36.0 m (right_front, departe)
+    tramvai pe banda din stanga, la 40 m
+cadrul 3: oprire=da stationare=da
+    viteza 40 km/h
+    loc liber la bordura din dreapta
+    statie de tramvai la 33.0 m (right_front, departe)
+    tramvai pe banda din stanga, la 40 m
+cadrul 4: oprire=da stationare=da
+    viteza 38 km/h
+    loc liber la bordura din dreapta
+    statie de tramvai la 30.0 m (right_front, departe)
+    tramvai pe banda din stanga, la 40 m
+cadrul 5: oprire=da stationare=da
+    viteza 36 km/h
+    loc liber la bordura din dreapta
+    statie de tramvai la 27.0 m (right_front, departe)
+    tramvai pe banda din stanga, la 40 m
+cadrul 6: oprire=nu stationare=nu
+    viteza 34 km/h
+    loc liber la bordura din dreapta
+    statie de tramvai la 24.0 m (right_front, aproape)
+cadrul 7: oprire=nu stationare=nu
+    viteza 32 km/h
+    loc liber la bordura din dreapta
+    statie de tramvai la 19.4 m (right_front, aproape)
+cadrul 8: oprire=nu stationare=nu
+    viteza 30 km/h
+    loc liber la bordura din dreapta
+    statie de tramvai la 14.8 m (right_front, aproape)
+cadrul 9: oprire=nu stationare=nu
+    viteza 30 km/h
+    loc liber la bordura din dreapta
+    statie de tramvai la 10.2 m (right_front, aproape)
+cadrul 10: oprire=nu stationare=nu
+    viteza 30 km/h
+    loc liber la bordura din dreapta
+    statie de tramvai la 5.6 m (right_front, aproape)
+cadrul 11: oprire=nu stationare=nu
+    viteza 32 km/h
+    loc liber la bordura din dreapta
+    statie de tramvai la 1.0 m (right_front, aproape)
+cadrul 12: oprire=nu stationare=nu
+    viteza 34 km/h
+    loc liber la bordura din dreapta
+    statie de tramvai la 1.5 m (back, depasit(a), in spate)
+    linii de tramvai pe carosabil
+cadrul 13: oprire=nu stationare=nu
+    viteza 34 km/h
+    loc liber la bordura din dreapta
+    linii de tramvai pe carosabil
+cadrul 14: oprire=nu stationare=nu
+    viteza 36 km/h
+    loc liber la bordura din dreapta
+    linii de tramvai pe carosabil
+cadrul 15: oprire=da stationare=da
+    viteza 38 km/h
+    loc liber la bordura din dreapta
+    statie de autobuz la 33.0 m (front, departe)
+cadrul 16: oprire=da stationare=da
+    viteza 40 km/h
+    loc liber la bordura din dreapta
+    statie de autobuz la 30.0 m (front, departe)
+cadrul 17: oprire=da stationare=da
+    viteza 40 km/h
+    loc liber la bordura din dreapta
+    statie de autobuz la 27.0 m (front, departe)
+cadrul 18: oprire=nu stationare=nu
+    viteza 38 km/h
+    loc liber la bordura din dreapta
+    statie de autobuz la 24.0 m (front, aproape)
+cadrul 19: oprire=nu stationare=nu
+    viteza 36 km/h
+    loc liber la bordura din dreapta
+    statie de autobuz la 12.5 m (front, aproape)
+cadrul 20: oprire=nu stationare=nu
+    viteza 34 km/h
+    loc liber la bordura din dreapta
+    statie de autobuz la 1.0 m (front, aproape)

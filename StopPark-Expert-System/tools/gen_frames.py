@@ -1,0 +1,212 @@
+#!/usr/bin/env python3
+"""Generate percepts/sceneN/t1..t20.clp and scenes/scenariul N.
+
+The scenario design follows ../spec.md section 7. The expected answer of each
+frame is written by hand below (EXPECTED), not computed from the facts, so
+tools/check.py tests the rules against an independent answer key.
+"""
+import os
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+N = 20
+
+
+def seg(*parts):
+    """seg((1, 6, 'YY'), (7, 12, 'YN'), ...) -> {frame: (S, P)}"""
+    out = {}
+    for a, b, sp in parts:
+        for f in range(a, b + 1):
+            out[f] = (sp[0], sp[1])
+    assert sorted(out) == list(range(1, N + 1)), out
+    return out
+
+
+# ---------------------------------------------------------------- elements
+# Every element returns {frame: (props dict, Romanian description)}.
+
+def approach(typ, thr, bs, le, vis0, vis1, pos='front', ro=''):
+    """road_elem that the car approaches: far (>= thr) before bs, inside the
+    threshold from bs to le, passed (rel_pos back) after le."""
+    out = {}
+    d_bs = thr - 100
+    for f in range(vis0, vis1 + 1):
+        if f < bs:
+            d, p, txt = d_bs + (bs - f) * 300, pos, 'departe'
+        elif f <= le:
+            d = d_bs if le == bs else round(d_bs - (d_bs - 100) * (f - bs) / (le - bs))
+            p, txt = pos, 'aproape'
+        else:
+            d, p, txt = 150 * (f - le), 'back', 'depasit(a), in spate'
+        out[f] = ({'isa': 'road_elem', 'has_type': typ, 'rel_pos': p, 'rel_dist': d},
+                  f'{ro} la {d / 100:.1f} m ({p}, {txt})')
+    return out
+
+
+def static(frames, props, ro):
+    return {f: (dict(props), ro) for f in frames}
+
+
+def rng(a, b):
+    return range(a, b + 1)
+
+
+FREE = {'isa': 'road_attribute', 'has_type': 'free_space', 'rel_pos': 'right'}
+FREE_RO = 'loc liber la bordura din dreapta'
+
+
+def car(pos, dist, typ='car'):
+    return {'isa': 'vehicle', 'has_type': typ, 'rel_pos': pos, 'rel_dist': dist}
+
+
+def nature(typ, vis):
+    return {'isa': 'road_nature', 'has_type': typ, 'has_visibility': vis}
+
+
+def attr(typ, dist=None):
+    d = {'isa': 'road_attribute', 'has_type': typ}
+    if dist is not None:
+        d['rel_dist'] = dist
+    return d
+
+
+# ---------------------------------------------------------------- scenarios
+SCEN = {}
+
+# 1 - Residential street: free kerb, "no parking" sign, free again
+SCEN[1] = dict(
+    title='Strada rezidentiala: bordura libera, semn "stationarea interzisa", apoi liber',
+    speed=[40, 40, 38, 36, 35, 34, 33, 32, 32, 32, 33, 34, 35, 36, 38, 40, 42, 44, 45, 45],
+    elems=[
+        static(rng(1, 20), FREE, FREE_RO),
+        static(rng(1, 6), car('right_front', 1200), 'masina parcata in dreapta-fata, la 12 m'),
+        static(rng(7, 12), attr('no_parking_sign', 500), 'semn "stationarea interzisa"'),
+        # decoy: crosswalk seen far ahead (> 25 m), so R2 must not fire
+        {f: ({'isa': 'road_elem', 'has_type': 'crosswalk', 'rel_pos': 'front',
+              'rel_dist': 4200 - 300 * (f - 13)},
+             f'trecere de pietoni departe, la {(4200 - 300 * (f - 13)) / 100:.0f} m (> 25 m, nu conteaza)')
+         for f in rng(13, 16)},
+    ],
+    expected=seg((1, 6, 'YY'), (7, 12, 'YN'), (13, 20, 'YY')),
+)
+
+# 2 - Junction and crossing
+SCEN[2] = dict(
+    title='Intersectie, apoi trecere de pietoni',
+    speed=[45, 45, 44, 42, 40, 38, 36, 34, 34, 36, 40, 42, 42, 40, 38, 36, 36, 38, 42, 45],
+    elems=[
+        static(rng(1, 20), FREE, FREE_RO),
+        approach('intersection', 2500, 5, 9, 1, 11, ro='intersectie'),
+        approach('crosswalk', 2500, 13, 17, 11, 19, ro='trecere de pietoni'),
+        static(rng(1, 3), car('front', 3000), 'masina in fata, la 30 m'),
+    ],
+    expected=seg((1, 4, 'YY'), (5, 9, 'NN'), (10, 12, 'YY'), (13, 17, 'NN'), (18, 20, 'YY')),
+)
+
+# 3 - Public transport
+SCEN[3] = dict(
+    title='Transport public: statie de tramvai, linii de tramvai, statie de autobuz',
+    speed=[40, 40, 40, 38, 36, 34, 32, 30, 30, 30, 32, 34, 34, 36, 38, 40, 40, 38, 36, 34],
+    elems=[
+        static(rng(1, 20), FREE, FREE_RO),
+        approach('tram_station', 2500, 6, 11, 1, 12, pos='right_front', ro='statie de tramvai'),
+        static(rng(1, 5), car('left_front', 4000, 'tram'), 'tramvai pe banda din stanga, la 40 m'),
+        static(rng(12, 14), attr('tram_tracks', 0), 'linii de tramvai pe carosabil'),
+        approach('bus_station', 2500, 18, 20, 15, 20, ro='statie de autobuz'),
+    ],
+    expected=seg((1, 5, 'YY'), (6, 11, 'NN'), (12, 14, 'NN'), (15, 17, 'YY'), (18, 20, 'NN')),
+)
+
+# 4 - Level crossing and bridge
+SCEN[4] = dict(
+    title='Trecere la nivel cu calea ferata, apoi pod',
+    speed=[50, 48, 45, 40, 35, 30, 30, 30, 32, 36, 40, 44, 46, 48, 50, 50, 50, 48, 46, 45],
+    elems=[
+        static(rng(1, 20), FREE, FREE_RO),
+        approach('railway_level_crossing', 5000, 4, 9, 1, 11, ro='trecere la nivel cu calea ferata'),
+        static(rng(1, 3), nature('slope', 8000), 'panta usoara, vizibilitate 80 m (buna)'),
+        static(rng(13, 17), nature('bridge', 9000), 'pe pod'),
+        static(rng(10, 12), car('back', 2000, 'bus'), 'autobuz in spate, la 20 m'),
+    ],
+    expected=seg((1, 3, 'YY'), (4, 9, 'NN'), (10, 12, 'YY'), (13, 17, 'NN'), (18, 20, 'YY')),
+)
+
+# 5 - Mountain road
+SCEN[5] = dict(
+    title='Drum de munte: curba, ceata, panta, tunel',
+    speed=[45, 42, 40, 36, 32, 30, 30, 30, 32, 30, 30, 30, 35, 40, 38, 34, 32, 35, 40, 40],
+    elems=[
+        static(rng(1, 20), FREE, FREE_RO),
+        {f: (nature('curve', v), f'curba, vizibilitate {v // 100} m (buna)')
+         for f, v in zip(rng(1, 4), [9000, 8000, 7000, 6000])},
+        {f: (nature('curve', v), f'curba, vizibilitate {v // 100} m (redusa)')
+         for f, v in zip(rng(5, 9), [4500, 3500, 3000, 3000, 3200])},
+        static(rng(10, 12), nature('fog', 2000), 'ceata, vizibilitate 20 m (momeala: ceata singura nu interzice)'),
+        static(rng(13, 15), nature('slope', 7000), 'panta, vizibilitate 70 m (buna)'),
+        static(rng(16, 17), nature('slope', 2000), 'panta, vizibilitate 20 m (redusa)'),
+        static(rng(18, 20), nature('tunnel', 6000), 'in tunel'),
+    ],
+    expected=seg((1, 4, 'YY'), (5, 9, 'NN'), (10, 12, 'YY'), (13, 15, 'YY'), (16, 17, 'NN'), (18, 20, 'NN')),
+)
+
+# 6 - Busy kerb
+SCEN[6] = dict(
+    title='Bordura aglomerata: masini parcate, semn "oprirea interzisa", apoi "stationarea interzisa"',
+    speed=[35, 33, 30, 30, 30, 30, 30, 30, 30, 32, 34, 34, 36, 38, 40, 40, 38, 36, 35, 35],
+    elems=[
+        static(list(rng(1, 4)) + list(rng(10, 20)), FREE, FREE_RO),
+        static(rng(5, 9), car('right', 200), 'masini parcate pe toata bordura din dreapta (fara loc liber)'),
+        static(rng(5, 9), car('right_front', 700), 'alta masina parcata in dreapta-fata'),
+        static(rng(10, 13), attr('no_stopping_sign', 300), 'semn "oprirea interzisa"'),
+        static(rng(17, 20), attr('no_parking_sign', 300), 'semn "stationarea interzisa"'),
+    ],
+    expected=seg((1, 4, 'YY'), (5, 9, 'NN'), (10, 13, 'NN'), (14, 16, 'YY'), (17, 20, 'YN')),
+)
+
+
+# ---------------------------------------------------------------- writers
+def fact(obj, name, val):
+    return (f'(ag_percept\n\t(percept_pobj {obj})\n\t(percept_pname {name})\n'
+            f'\t(percept_pval {val})\n)\n')
+
+
+DA = {'Y': 'da', 'N': 'nu'}
+
+
+def main():
+    for n, sc in SCEN.items():
+        assert len(sc['speed']) == N
+        pdir = os.path.join(ROOT, 'percepts', f'scene{n}')
+        os.makedirs(pdir, exist_ok=True)
+        os.makedirs(os.path.join(ROOT, 'scenes'), exist_ok=True)
+        lines = [f'scenariul {n}: {sc["title"]}',
+                 'format: cadrul k: oprire=da|nu stationare=da|nu', '']
+        for f in range(1, N + 1):
+            txt = [fact('ev', 'isa', 'eveniment'),
+                   fact('ego', 'isa', 'ego'),
+                   fact('ego', 'speed', sc['speed'][f - 1])]
+            desc = [f'viteza {sc["speed"][f - 1]} km/h']
+            k = 0
+            for el in sc['elems']:
+                if f not in el:
+                    continue
+                k += 1
+                props, ro = el[f]
+                obj = f'elem{k}'
+                txt.append(fact(obj, 'partof', 'ev'))
+                for pn, pv in props.items():
+                    txt.append(fact(obj, pn, pv))
+                desc.append(ro)
+            if not any(f in el and el[f][0].get('has_type') == 'free_space' for el in sc['elems']):
+                desc.append('NU exista loc liber in dreapta')
+            with open(os.path.join(pdir, f't{f}.clp'), 'w') as fh:
+                fh.write('\n'.join(txt))
+            s, p = sc['expected'][f]
+            lines.append(f'cadrul {f}: oprire={DA[s]} stationare={DA[p]}')
+            lines += [f'    {d}' for d in desc]
+        with open(os.path.join(ROOT, 'scenes', f'scenariul {n}'), 'w') as fh:
+            fh.write('\n'.join(lines) + '\n')
+    print('generated', len(SCEN), 'scenarios x', N, 'frames')
+
+
+if __name__ == '__main__':
+    main()

@@ -1,0 +1,86 @@
+scenariul 2: Intersectie, apoi trecere de pietoni
+format: cadrul k: oprire=da|nu stationare=da|nu
+
+cadrul 1: oprire=da stationare=da
+    viteza 45 km/h
+    loc liber la bordura din dreapta
+    intersectie la 36.0 m (front, departe)
+    masina in fata, la 30 m
+cadrul 2: oprire=da stationare=da
+    viteza 45 km/h
+    loc liber la bordura din dreapta
+    intersectie la 33.0 m (front, departe)
+    masina in fata, la 30 m
+cadrul 3: oprire=da stationare=da
+    viteza 44 km/h
+    loc liber la bordura din dreapta
+    intersectie la 30.0 m (front, departe)
+    masina in fata, la 30 m
+cadrul 4: oprire=da stationare=da
+    viteza 42 km/h
+    loc liber la bordura din dreapta
+    intersectie la 27.0 m (front, departe)
+cadrul 5: oprire=nu stationare=nu
+    viteza 40 km/h
+    loc liber la bordura din dreapta
+    intersectie la 24.0 m (front, aproape)
+cadrul 6: oprire=nu stationare=nu
+    viteza 38 km/h
+    loc liber la bordura din dreapta
+    intersectie la 18.2 m (front, aproape)
+cadrul 7: oprire=nu stationare=nu
+    viteza 36 km/h
+    loc liber la bordura din dreapta
+    intersectie la 12.5 m (front, aproape)
+cadrul 8: oprire=nu stationare=nu
+    viteza 34 km/h
+    loc liber la bordura din dreapta
+    intersectie la 6.8 m (front, aproape)
+cadrul 9: oprire=nu stationare=nu
+    viteza 34 km/h
+    loc liber la bordura din dreapta
+    intersectie la 1.0 m (front, aproape)
+cadrul 10: oprire=da stationare=da
+    viteza 36 km/h
+    loc liber la bordura din dreapta
+    intersectie la 1.5 m (back, depasit(a), in spate)
+cadrul 11: oprire=da stationare=da
+    viteza 40 km/h
+    loc liber la bordura din dreapta
+    intersectie la 3.0 m (back, depasit(a), in spate)
+    trecere de pietoni la 30.0 m (front, departe)
+cadrul 12: oprire=da stationare=da
+    viteza 42 km/h
+    loc liber la bordura din dreapta
+    trecere de pietoni la 27.0 m (front, departe)
+cadrul 13: oprire=nu stationare=nu
+    viteza 42 km/h
+    loc liber la bordura din dreapta
+    trecere de pietoni la 24.0 m (front, aproape)
+cadrul 14: oprire=nu stationare=nu
+    viteza 40 km/h
+    loc liber la bordura din dreapta
+    trecere de pietoni la 18.2 m (front, aproape)
+cadrul 15: oprire=nu stationare=nu
+    viteza 38 km/h
+    loc liber la bordura din dreapta
+    trecere de pietoni la 12.5 m (front, aproape)
+cadrul 16: oprire=nu stationare=nu
+    viteza 36 km/h
+    loc liber la bordura din dreapta
+    trecere de pietoni la 6.8 m (front, aproape)
+cadrul 17: oprire=nu stationare=nu
+    viteza 36 km/h
+    loc liber la bordura din dreapta
+    trecere de pietoni la 1.0 m (front, aproape)
+cadrul 18: oprire=da stationare=da
+    viteza 38 km/h
+    loc liber la bordura din dreapta
+    trecere de pietoni la 1.5 m (back, depasit(a), in spate)
+cadrul 19: oprire=da stationare=da
+    viteza 42 km/h
+    loc liber la bordura din dreapta
+    trecere de pietoni la 3.0 m (back, depasit(a), in spate)
+cadrul 20: oprire=da stationare=da
+    viteza 45 km/h
+    loc liber la bordura din dreapta
