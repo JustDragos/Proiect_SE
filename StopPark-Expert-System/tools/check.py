@@ -12,7 +12,7 @@ import subprocess
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-YN = {'allowed': 'da', 'prohibited': 'nu'}
+YN = {'allowed': 'permisa', 'prohibited': 'interzisa'}
 
 
 def run(n):
@@ -34,10 +34,14 @@ def run(n):
 def expected(n):
     exp = {}
     with open(os.path.join(ROOT, 'scenes', f'scenariul {n}')) as fh:
+        frame = None
         for line in fh:
-            m = re.match(r'cadrul (\d+): oprire=(\w+) stationare=(\w+)', line)
+            m = re.match(r'cadrul (\d+):', line)
             if m:
-                exp[int(m.group(1))] = {'stopping': m.group(2), 'parking': m.group(3)}
+                frame = int(m.group(1))
+            m = re.match(r'\s+rezultat: oprire=(\w+), stationare=(\w+)\s+\(rezultat asteptat\)', line)
+            if m and frame is not None:
+                exp[frame] = {'stopping': m.group(1), 'parking': m.group(2)}
     return exp
 
 

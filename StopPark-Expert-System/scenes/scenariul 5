@@ -1,83 +1,126 @@
 scenariul 5: Drum de munte: curba, ceata, panta, tunel
-format: cadrul k: oprire=da|nu stationare=da|nu
+Fiecare cadru are doua parti:
+  senzori   = ce detecteaza senzorii. Sunt INTRAREA agentului (faptele din percepts/sceneN/tK.clp).
+  rezultat  = raspunsul corect ASTEPTAT: permisa / interzisa. Agentul NU citeste acest fisier;
+              doar tools/check.py il compara cu ce a decis agentul.
 
-cadrul 1: oprire=da stationare=da
-    viteza 45 km/h
-    loc liber la bordura din dreapta
-    curba, vizibilitate 90 m (buna)
-cadrul 2: oprire=da stationare=da
-    viteza 42 km/h
-    loc liber la bordura din dreapta
-    curba, vizibilitate 80 m (buna)
-cadrul 3: oprire=da stationare=da
-    viteza 40 km/h
-    loc liber la bordura din dreapta
-    curba, vizibilitate 70 m (buna)
-cadrul 4: oprire=da stationare=da
-    viteza 36 km/h
-    loc liber la bordura din dreapta
-    curba, vizibilitate 60 m (buna)
-cadrul 5: oprire=nu stationare=nu
-    viteza 32 km/h
-    loc liber la bordura din dreapta
-    curba, vizibilitate 45 m (redusa)
-cadrul 6: oprire=nu stationare=nu
-    viteza 30 km/h
-    loc liber la bordura din dreapta
-    curba, vizibilitate 35 m (redusa)
-cadrul 7: oprire=nu stationare=nu
-    viteza 30 km/h
-    loc liber la bordura din dreapta
-    curba, vizibilitate 30 m (redusa)
-cadrul 8: oprire=nu stationare=nu
-    viteza 30 km/h
-    loc liber la bordura din dreapta
-    curba, vizibilitate 30 m (redusa)
-cadrul 9: oprire=nu stationare=nu
-    viteza 32 km/h
-    loc liber la bordura din dreapta
-    curba, vizibilitate 32 m (redusa)
-cadrul 10: oprire=da stationare=da
-    viteza 30 km/h
-    loc liber la bordura din dreapta
-    ceata, vizibilitate 20 m (momeala: ceata singura nu interzice)
-cadrul 11: oprire=da stationare=da
-    viteza 30 km/h
-    loc liber la bordura din dreapta
-    ceata, vizibilitate 20 m (momeala: ceata singura nu interzice)
-cadrul 12: oprire=da stationare=da
-    viteza 30 km/h
-    loc liber la bordura din dreapta
-    ceata, vizibilitate 20 m (momeala: ceata singura nu interzice)
-cadrul 13: oprire=da stationare=da
-    viteza 35 km/h
-    loc liber la bordura din dreapta
-    panta, vizibilitate 70 m (buna)
-cadrul 14: oprire=da stationare=da
-    viteza 40 km/h
-    loc liber la bordura din dreapta
-    panta, vizibilitate 70 m (buna)
-cadrul 15: oprire=da stationare=da
-    viteza 38 km/h
-    loc liber la bordura din dreapta
-    panta, vizibilitate 70 m (buna)
-cadrul 16: oprire=nu stationare=nu
-    viteza 34 km/h
-    loc liber la bordura din dreapta
-    panta, vizibilitate 20 m (redusa)
-cadrul 17: oprire=nu stationare=nu
-    viteza 32 km/h
-    loc liber la bordura din dreapta
-    panta, vizibilitate 20 m (redusa)
-cadrul 18: oprire=nu stationare=nu
-    viteza 35 km/h
-    loc liber la bordura din dreapta
-    in tunel
-cadrul 19: oprire=nu stationare=nu
-    viteza 40 km/h
-    loc liber la bordura din dreapta
-    in tunel
-cadrul 20: oprire=nu stationare=nu
-    viteza 40 km/h
-    loc liber la bordura din dreapta
-    in tunel
+cadrul 1:
+    senzori:
+        viteza 45 km/h
+        loc liber la bordura din dreapta
+        curba, vizibilitate 90 m (buna)
+    rezultat: oprire=permisa, stationare=permisa   (rezultat asteptat)
+cadrul 2:
+    senzori:
+        viteza 42 km/h
+        loc liber la bordura din dreapta
+        curba, vizibilitate 80 m (buna)
+    rezultat: oprire=permisa, stationare=permisa   (rezultat asteptat)
+cadrul 3:
+    senzori:
+        viteza 40 km/h
+        loc liber la bordura din dreapta
+        curba, vizibilitate 70 m (buna)
+    rezultat: oprire=permisa, stationare=permisa   (rezultat asteptat)
+cadrul 4:
+    senzori:
+        viteza 36 km/h
+        loc liber la bordura din dreapta
+        curba, vizibilitate 60 m (buna)
+    rezultat: oprire=permisa, stationare=permisa   (rezultat asteptat)
+cadrul 5:
+    senzori:
+        viteza 32 km/h
+        loc liber la bordura din dreapta
+        curba, vizibilitate 45 m (redusa)
+    rezultat: oprire=interzisa, stationare=interzisa   (rezultat asteptat)
+cadrul 6:
+    senzori:
+        viteza 30 km/h
+        loc liber la bordura din dreapta
+        curba, vizibilitate 35 m (redusa)
+    rezultat: oprire=interzisa, stationare=interzisa   (rezultat asteptat)
+cadrul 7:
+    senzori:
+        viteza 30 km/h
+        loc liber la bordura din dreapta
+        curba, vizibilitate 30 m (redusa)
+    rezultat: oprire=interzisa, stationare=interzisa   (rezultat asteptat)
+cadrul 8:
+    senzori:
+        viteza 30 km/h
+        loc liber la bordura din dreapta
+        curba, vizibilitate 30 m (redusa)
+    rezultat: oprire=interzisa, stationare=interzisa   (rezultat asteptat)
+cadrul 9:
+    senzori:
+        viteza 32 km/h
+        loc liber la bordura din dreapta
+        curba, vizibilitate 32 m (redusa)
+    rezultat: oprire=interzisa, stationare=interzisa   (rezultat asteptat)
+cadrul 10:
+    senzori:
+        viteza 30 km/h
+        loc liber la bordura din dreapta
+        ceata, vizibilitate 20 m (momeala: ceata singura nu interzice)
+    rezultat: oprire=permisa, stationare=permisa   (rezultat asteptat)
+cadrul 11:
+    senzori:
+        viteza 30 km/h
+        loc liber la bordura din dreapta
+        ceata, vizibilitate 20 m (momeala: ceata singura nu interzice)
+    rezultat: oprire=permisa, stationare=permisa   (rezultat asteptat)
+cadrul 12:
+    senzori:
+        viteza 30 km/h
+        loc liber la bordura din dreapta
+        ceata, vizibilitate 20 m (momeala: ceata singura nu interzice)
+    rezultat: oprire=permisa, stationare=permisa   (rezultat asteptat)
+cadrul 13:
+    senzori:
+        viteza 35 km/h
+        loc liber la bordura din dreapta
+        panta, vizibilitate 70 m (buna)
+    rezultat: oprire=permisa, stationare=permisa   (rezultat asteptat)
+cadrul 14:
+    senzori:
+        viteza 40 km/h
+        loc liber la bordura din dreapta
+        panta, vizibilitate 70 m (buna)
+    rezultat: oprire=permisa, stationare=permisa   (rezultat asteptat)
+cadrul 15:
+    senzori:
+        viteza 38 km/h
+        loc liber la bordura din dreapta
+        panta, vizibilitate 70 m (buna)
+    rezultat: oprire=permisa, stationare=permisa   (rezultat asteptat)
+cadrul 16:
+    senzori:
+        viteza 34 km/h
+        loc liber la bordura din dreapta
+        panta, vizibilitate 20 m (redusa)
+    rezultat: oprire=interzisa, stationare=interzisa   (rezultat asteptat)
+cadrul 17:
+    senzori:
+        viteza 32 km/h
+        loc liber la bordura din dreapta
+        panta, vizibilitate 20 m (redusa)
+    rezultat: oprire=interzisa, stationare=interzisa   (rezultat asteptat)
+cadrul 18:
+    senzori:
+        viteza 35 km/h
+        loc liber la bordura din dreapta
+        in tunel
+    rezultat: oprire=interzisa, stationare=interzisa   (rezultat asteptat)
+cadrul 19:
+    senzori:
+        viteza 40 km/h
+        loc liber la bordura din dreapta
+        in tunel
+    rezultat: oprire=interzisa, stationare=interzisa   (rezultat asteptat)
+cadrul 20:
+    senzori:
+        viteza 40 km/h
+        loc liber la bordura din dreapta
+        in tunel
+    rezultat: oprire=interzisa, stationare=interzisa   (rezultat asteptat)

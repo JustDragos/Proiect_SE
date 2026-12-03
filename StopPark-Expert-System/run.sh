@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Run one scenario: ./run.sh 3      (default 1)
-# Same as (batch "go") in CLIPS, but picks the scenario without editing headers.clp.
+# Same as (batch "go") in CLIPS, but picks the scenario without editing PERCEPT-MANAGER.clp.
 set -e
 cd "$(dirname "$0")"
 N="${1:-1}"

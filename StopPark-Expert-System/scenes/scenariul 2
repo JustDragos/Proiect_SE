@@ -1,86 +1,129 @@
 scenariul 2: Intersectie, apoi trecere de pietoni
-format: cadrul k: oprire=da|nu stationare=da|nu
+Fiecare cadru are doua parti:
+  senzori   = ce detecteaza senzorii. Sunt INTRAREA agentului (faptele din percepts/sceneN/tK.clp).
+  rezultat  = raspunsul corect ASTEPTAT: permisa / interzisa. Agentul NU citeste acest fisier;
+              doar tools/check.py il compara cu ce a decis agentul.
 
-cadrul 1: oprire=da stationare=da
-    viteza 45 km/h
-    loc liber la bordura din dreapta
-    intersectie la 36.0 m (front, departe)
-    masina in fata, la 30 m
-cadrul 2: oprire=da stationare=da
-    viteza 45 km/h
-    loc liber la bordura din dreapta
-    intersectie la 33.0 m (front, departe)
-    masina in fata, la 30 m
-cadrul 3: oprire=da stationare=da
-    viteza 44 km/h
-    loc liber la bordura din dreapta
-    intersectie la 30.0 m (front, departe)
-    masina in fata, la 30 m
-cadrul 4: oprire=da stationare=da
-    viteza 42 km/h
-    loc liber la bordura din dreapta
-    intersectie la 27.0 m (front, departe)
-cadrul 5: oprire=nu stationare=nu
-    viteza 40 km/h
-    loc liber la bordura din dreapta
-    intersectie la 24.0 m (front, aproape)
-cadrul 6: oprire=nu stationare=nu
-    viteza 38 km/h
-    loc liber la bordura din dreapta
-    intersectie la 18.2 m (front, aproape)
-cadrul 7: oprire=nu stationare=nu
-    viteza 36 km/h
-    loc liber la bordura din dreapta
-    intersectie la 12.5 m (front, aproape)
-cadrul 8: oprire=nu stationare=nu
-    viteza 34 km/h
-    loc liber la bordura din dreapta
-    intersectie la 6.8 m (front, aproape)
-cadrul 9: oprire=nu stationare=nu
-    viteza 34 km/h
-    loc liber la bordura din dreapta
-    intersectie la 1.0 m (front, aproape)
-cadrul 10: oprire=da stationare=da
-    viteza 36 km/h
-    loc liber la bordura din dreapta
-    intersectie la 1.5 m (back, depasit(a), in spate)
-cadrul 11: oprire=da stationare=da
-    viteza 40 km/h
-    loc liber la bordura din dreapta
-    intersectie la 3.0 m (back, depasit(a), in spate)
-    trecere de pietoni la 30.0 m (front, departe)
-cadrul 12: oprire=da stationare=da
-    viteza 42 km/h
-    loc liber la bordura din dreapta
-    trecere de pietoni la 27.0 m (front, departe)
-cadrul 13: oprire=nu stationare=nu
-    viteza 42 km/h
-    loc liber la bordura din dreapta
-    trecere de pietoni la 24.0 m (front, aproape)
-cadrul 14: oprire=nu stationare=nu
-    viteza 40 km/h
-    loc liber la bordura din dreapta
-    trecere de pietoni la 18.2 m (front, aproape)
-cadrul 15: oprire=nu stationare=nu
-    viteza 38 km/h
-    loc liber la bordura din dreapta
-    trecere de pietoni la 12.5 m (front, aproape)
-cadrul 16: oprire=nu stationare=nu
-    viteza 36 km/h
-    loc liber la bordura din dreapta
-    trecere de pietoni la 6.8 m (front, aproape)
-cadrul 17: oprire=nu stationare=nu
-    viteza 36 km/h
-    loc liber la bordura din dreapta
-    trecere de pietoni la 1.0 m (front, aproape)
-cadrul 18: oprire=da stationare=da
-    viteza 38 km/h
-    loc liber la bordura din dreapta
-    trecere de pietoni la 1.5 m (back, depasit(a), in spate)
-cadrul 19: oprire=da stationare=da
-    viteza 42 km/h
-    loc liber la bordura din dreapta
-    trecere de pietoni la 3.0 m (back, depasit(a), in spate)
-cadrul 20: oprire=da stationare=da
-    viteza 45 km/h
-    loc liber la bordura din dreapta
+cadrul 1:
+    senzori:
+        viteza 45 km/h
+        loc liber la bordura din dreapta
+        intersectie la 36.0 m (front, departe)
+        masina in fata, la 30 m
+    rezultat: oprire=permisa, stationare=permisa   (rezultat asteptat)
+cadrul 2:
+    senzori:
+        viteza 45 km/h
+        loc liber la bordura din dreapta
+        intersectie la 33.0 m (front, departe)
+        masina in fata, la 30 m
+    rezultat: oprire=permisa, stationare=permisa   (rezultat asteptat)
+cadrul 3:
+    senzori:
+        viteza 44 km/h
+        loc liber la bordura din dreapta
+        intersectie la 30.0 m (front, departe)
+        masina in fata, la 30 m
+    rezultat: oprire=permisa, stationare=permisa   (rezultat asteptat)
+cadrul 4:
+    senzori:
+        viteza 42 km/h
+        loc liber la bordura din dreapta
+        intersectie la 27.0 m (front, departe)
+    rezultat: oprire=permisa, stationare=permisa   (rezultat asteptat)
+cadrul 5:
+    senzori:
+        viteza 40 km/h
+        loc liber la bordura din dreapta
+        intersectie la 24.0 m (front, aproape)
+    rezultat: oprire=interzisa, stationare=interzisa   (rezultat asteptat)
+cadrul 6:
+    senzori:
+        viteza 38 km/h
+        loc liber la bordura din dreapta
+        intersectie la 18.2 m (front, aproape)
+    rezultat: oprire=interzisa, stationare=interzisa   (rezultat asteptat)
+cadrul 7:
+    senzori:
+        viteza 36 km/h
+        loc liber la bordura din dreapta
+        intersectie la 12.5 m (front, aproape)
+    rezultat: oprire=interzisa, stationare=interzisa   (rezultat asteptat)
+cadrul 8:
+    senzori:
+        viteza 34 km/h
+        loc liber la bordura din dreapta
+        intersectie la 6.8 m (front, aproape)
+    rezultat: oprire=interzisa, stationare=interzisa   (rezultat asteptat)
+cadrul 9:
+    senzori:
+        viteza 34 km/h
+        loc liber la bordura din dreapta
+        intersectie la 1.0 m (front, aproape)
+    rezultat: oprire=interzisa, stationare=interzisa   (rezultat asteptat)
+cadrul 10:
+    senzori:
+        viteza 36 km/h
+        loc liber la bordura din dreapta
+        intersectie la 1.5 m (back, depasit(a), in spate)
+    rezultat: oprire=permisa, stationare=permisa   (rezultat asteptat)
+cadrul 11:
+    senzori:
+        viteza 40 km/h
+        loc liber la bordura din dreapta
+        intersectie la 3.0 m (back, depasit(a), in spate)
+        trecere de pietoni la 30.0 m (front, departe)
+    rezultat: oprire=permisa, stationare=permisa   (rezultat asteptat)
+cadrul 12:
+    senzori:
+        viteza 42 km/h
+        loc liber la bordura din dreapta
+        trecere de pietoni la 27.0 m (front, departe)
+    rezultat: oprire=permisa, stationare=permisa   (rezultat asteptat)
+cadrul 13:
+    senzori:
+        viteza 42 km/h
+        loc liber la bordura din dreapta
+        trecere de pietoni la 24.0 m (front, aproape)
+    rezultat: oprire=interzisa, stationare=interzisa   (rezultat asteptat)
+cadrul 14:
+    senzori:
+        viteza 40 km/h
+        loc liber la bordura din dreapta
+        trecere de pietoni la 18.2 m (front, aproape)
+    rezultat: oprire=interzisa, stationare=interzisa   (rezultat asteptat)
+cadrul 15:
+    senzori:
+        viteza 38 km/h
+        loc liber la bordura din dreapta
+        trecere de pietoni la 12.5 m (front, aproape)
+    rezultat: oprire=interzisa, stationare=interzisa   (rezultat asteptat)
+cadrul 16:
+    senzori:
+        viteza 36 km/h
+        loc liber la bordura din dreapta
+        trecere de pietoni la 6.8 m (front, aproape)
+    rezultat: oprire=interzisa, stationare=interzisa   (rezultat asteptat)
+cadrul 17:
+    senzori:
+        viteza 36 km/h
+        loc liber la bordura din dreapta
+        trecere de pietoni la 1.0 m (front, aproape)
+    rezultat: oprire=interzisa, stationare=interzisa   (rezultat asteptat)
+cadrul 18:
+    senzori:
+        viteza 38 km/h
+        loc liber la bordura din dreapta
+        trecere de pietoni la 1.5 m (back, depasit(a), in spate)
+    rezultat: oprire=permisa, stationare=permisa   (rezultat asteptat)
+cadrul 19:
+    senzori:
+        viteza 42 km/h
+        loc liber la bordura din dreapta
+        trecere de pietoni la 3.0 m (back, depasit(a), in spate)
+    rezultat: oprire=permisa, stationare=permisa   (rezultat asteptat)
+cadrul 20:
+    senzori:
+        viteza 45 km/h
+        loc liber la bordura din dreapta
+    rezultat: oprire=permisa, stationare=permisa   (rezultat asteptat)

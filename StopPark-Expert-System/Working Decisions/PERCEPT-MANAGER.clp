@@ -1,10 +1,45 @@
-;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+;;======================================================================
 ;;
-;;  PERCEPT-MANAGER
+;;  MODULE PERCEPT-MANAGER
 ;;
-;;  Current percepts manipulation
+;;  Simulates the sensors. For every cycle it deletes the previous frame,
+;;  advances the clock (timp) and loads the next frame file
+;;  percepts/sceneN/t<timp>.clp. It halts the run when that file does not exist.
 ;;
-;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+;;  Contains: module definition, scenario folder (?*perceptsDir*), templates
+;;            timp and ag_percept, rules hk-ag_percepts and advance-time-percepts,
+;;            the initial fact (timp (valoare 0)).
+;;
+;;======================================================================
+
+;
+;----------Modul: PERCEPT-MANAGER-----------
+;
+(defmodule PERCEPT-MANAGER
+ ;CLIPS 6.4 (import MAIN deftemplate initial-fact)
+ (import MAIN deftemplate tic)
+ (export deftemplate timp)
+ (export deftemplate ag_percept)
+)
+
+
+(defglobal ?*sim-in-debug* = FALSE)
+; (defglobal ?*sim-in-debug* = TRUE)
+(defglobal ?*percepts-in-debug* = FALSE)
+; (defglobal ?*percepts-in-debug* = TRUE)
+; scenario: edit here, or use ./run.sh N
+(defglobal ?*perceptsDir* = "./percepts/scene1/")
+
+
+(deftemplate PERCEPT-MANAGER::timp (slot valoare))
+
+(deftemplate PERCEPT-MANAGER::ag_percept
+    (slot percept_pname)
+    (slot percept_pval)
+    (slot percept_pobj))
+
+
+;;---------------------------- rules ----------------------------
 
 ;
 ;-------Delete prior percepts ------------
@@ -42,4 +77,10 @@
           (halt))
 ;    (printout t "   DRIVER-AGENT: facts: " crlf)
 ;    (facts AGENT)
+)
+
+;;---------------------------- initial facts ----------------------------
+
+(deffacts PERCEPT-MANAGER::timp
+    (timp (valoare 0))
 )

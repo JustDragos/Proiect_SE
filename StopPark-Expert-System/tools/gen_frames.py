@@ -169,7 +169,7 @@ def fact(obj, name, val):
             f'\t(percept_pval {val})\n)\n')
 
 
-DA = {'Y': 'da', 'N': 'nu'}
+DA = {'Y': 'permisa', 'N': 'interzisa'}
 
 
 def main():
@@ -179,7 +179,11 @@ def main():
         os.makedirs(pdir, exist_ok=True)
         os.makedirs(os.path.join(ROOT, 'scenes'), exist_ok=True)
         lines = [f'scenariul {n}: {sc["title"]}',
-                 'format: cadrul k: oprire=da|nu stationare=da|nu', '']
+                 'Fiecare cadru are doua parti:',
+                 '  senzori   = ce detecteaza senzorii. Sunt INTRAREA agentului (faptele din percepts/sceneN/tK.clp).',
+                 '  rezultat  = raspunsul corect ASTEPTAT: permisa / interzisa. Agentul NU citeste acest fisier;',
+                 '              doar tools/check.py il compara cu ce a decis agentul.',
+                 '']
         for f in range(1, N + 1):
             txt = [fact('ev', 'isa', 'eveniment'),
                    fact('ego', 'isa', 'ego'),
@@ -201,8 +205,10 @@ def main():
             with open(os.path.join(pdir, f't{f}.clp'), 'w') as fh:
                 fh.write('\n'.join(txt))
             s, p = sc['expected'][f]
-            lines.append(f'cadrul {f}: oprire={DA[s]} stationare={DA[p]}')
-            lines += [f'    {d}' for d in desc]
+            lines.append(f'cadrul {f}:')
+            lines.append('    senzori:')
+            lines += [f'        {d}' for d in desc]
+            lines.append(f'    rezultat: oprire={DA[s]}, stationare={DA[p]}   (rezultat asteptat)')
         with open(os.path.join(ROOT, 'scenes', f'scenariul {n}'), 'w') as fh:
             fh.write('\n'.join(lines) + '\n')
     print('generated', len(SCEN), 'scenarios x', N, 'frames')

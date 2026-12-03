@@ -48,7 +48,7 @@ The agent does not receive the intended duration; it reports the status of **bot
 
 * Model the traffic rules: given the frame, is the maneuver permitted?
 * Simplifying assumption allowed: the maneuver is **permitted by default** and rules only veto it.
-* The agent file (`DRIVER-AGENT.clp`) holds the rules and outputs *allowed / prohibited*.
+* The agent file (`Working Decisions/AGENT.clp`, module `AGENT`) holds the rules and outputs *allowed / prohibited*.
 
 ### 2.3 Performance
 
@@ -128,7 +128,7 @@ on the same frame without racing for the same fact (the overtaking design retrac
 | only `park-banned` exists | allowed | prohibited |
 | neither | allowed | allowed |
 
-Control facts: `(ASK stopping-maneuver)` and `(ASK parking-maneuver)` in `maneuverValidityASK.clp`
+Control facts: `(ASK stopping-maneuver)` and `(ASK parking-maneuver)` in `Working Decisions/AGENT.clp`
 (the file already supports several `ASK` facts). Output lines:
 
 ```
@@ -228,7 +228,7 @@ Rule of thumb for modelling a frame: *to forbid something, a sensor must report 
 
 ## 6. Rule base (simplified Romanian code) — 10 rules
 
-All rules live in `AGENT` (`DRIVER-AGENT.clp`). Each fires when its pattern matches in the current frame and
+All rules live in `AGENT` (`Working Decisions/AGENT.clp`). Each fires when its pattern matches in the current frame and
 asserts a ban belief (§3.2). Distances use the sensor's centimetres. Thresholds are **modelling assumptions**
 taken from the code in simplified form and should be checked against the current text of OUG 195/2002
 (stopping and parking section) before submission.
@@ -301,12 +301,12 @@ Requires CLIPS 6.x. From the project folder:
 CLIPS> (batch "go")
 ```
 
-`go` clears the environment, loads the modules in the same order as the overtaking system (headers, MAIN rules,
-PERCEPT-MANAGER, belief copy + timer start, DRIVER-AGENT, decision/cleanup/timer end, initial facts, ASK facts),
-then `(reset)` and `(run ?*totalNrRules*)`.
+`go` clears the environment, loads the three module files in dependency order (`Working Decisions/MAIN.clp`,
+`PERCEPT-MANAGER.clp`, `AGENT.clp` — one file per module, each with its module definition, templates, globals,
+rules and initial facts), then `(reset)` and `(run ?*totalNrRules*)`.
 
-Choose a scenario by editing `headers.clp`: `?*perceptsDir*` (`./percepts/sceneN/`) and `?*totalNrRules*`
-(**must be recounted** for the new rule set and 20-frame scenarios; see §11).
+Choose a scenario with `./run.sh N`, or by editing `?*perceptsDir*` (`./percepts/sceneN/`) in
+`Working Decisions/PERCEPT-MANAGER.clp`. `?*totalNrRules*` (in `MAIN.clp`) is only a safety cap; the run halts by itself.
 
 Debug switches are unchanged (`?*ag-in-debug*`, `?*ag-percepts-in-debug*`, `?*ag-measure-time*`, …).
 
@@ -317,10 +317,10 @@ spec.md                                   this document
 docs/spec-overtaking-reference.md         analysis of the original overtaking system
 Overtaking-Expert-System/                 original code (reference, unchanged)
 StopPark-Expert-System/                   new system (to be created)
-  go, headers.clp, MAIN-rules.clp, PERCEPT-MANAGER.clp      copied unchanged
-  AddMomentBelifsGetStartTime.clp, TellDeleteMomentBelifsGetEndTime.clp   copied; tell adapted
-  DRIVER-AGENT.clp                        R1–R10 + decision rules  (new)
-  initials.clp, maneuverValidityASK.clp   initial + ASK facts (two maneuvers)
+  go, run.sh                              entry points
+  Working Decisions/MAIN.clp              module MAIN
+  Working Decisions/PERCEPT-MANAGER.clp   module PERCEPT-MANAGER (halts when the next frame is missing)
+  Working Decisions/AGENT.clp             module AGENT: R1–R10 + decision rules + ASK facts (new)
   percepts/scene1..6/t1..t20.clp          frames (new)
   scenes/scenariul 1..6                   scenario text + expected result per frame (new)
   docs: documentation (PDF) + timing spreadsheet
@@ -335,7 +335,7 @@ Details in [docs/spec-overtaking-reference.md](docs/spec-overtaking-reference.md
 | Typos in fact values (`interection`, `bumpy` vs `bumpy_road`, `road-nature`, strip names in two orders) made rules silently dead. | Fix a vocabulary list (§5), reuse it verbatim in rules and frames; check every rule against at least one frame. |
 | Shared `allowed` fact retracted by each veto rule. | Ban beliefs + separate decision rules (§3.2). |
 | `?*totalNrRules*` hand-counted and edited per scenario. | Recount for the new rule set; better, stop the run when no frame file exists for `timp`. |
-| Scenario switched by editing two lines in `headers.clp`. | Keep, or take the scenario name as a parameter of `go`. |
+| Scenario switched by editing two lines in the old `headers.clp`. | Keep, or take the scenario name as a parameter of `go`. |
 | Expected results only in prose, compared by eye. | Keep one expected `(S,P)` pair per frame in `scenes/` so a diff can check them. |
 | 10 frames per scenario. | 20 frames (course requirement). |
 
@@ -370,4 +370,4 @@ second; documentation sections written by whoever wrote the corresponding part, 
 2. Overtaking Expert System (reference implementation in `Overtaking-Expert-System/`) — architecture, fact
    syntax, timing method.
 3. CLIPS 6.x reference manual (modules, salience, `load-facts`, `time`).
-4. Time-measurement technique credited in `AddMomentBelifsGetStartTime.clp`: Portik Annamaria & Stan Lavinia, CTI 2019.
+4. Time-measurement technique credited in `Working Decisions/AGENT.clp` (`time_start`): Portik Annamaria & Stan Lavinia, CTI 2019.

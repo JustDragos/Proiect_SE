@@ -122,7 +122,8 @@ modelling assumptions. Check them against the current traffic code before submis
 ## 6. Scenarios
 
 6 scenarios × 20 frames. Each `scenes/scenariul N` file lists, per frame, the expected answer
-(`oprire=da|nu stationare=da|nu`) and a Romanian description. `tools/check.py` compares them with the
+(`rezultat: oprire=permisa|interzisa, stationare=permisa|interzisa   (rezultat asteptat)`) and, above it,
+the sensor readings of that frame (`senzori:`, Romanian description of the input facts). `tools/check.py` compares them with the
 CLIPS output.
 
 | # | Story | Frames → (stop, park), cause | Rules that fire |

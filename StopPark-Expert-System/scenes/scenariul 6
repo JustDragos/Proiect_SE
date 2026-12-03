@@ -1,81 +1,124 @@
 scenariul 6: Bordura aglomerata: masini parcate, semn "oprirea interzisa", apoi "stationarea interzisa"
-format: cadrul k: oprire=da|nu stationare=da|nu
+Fiecare cadru are doua parti:
+  senzori   = ce detecteaza senzorii. Sunt INTRAREA agentului (faptele din percepts/sceneN/tK.clp).
+  rezultat  = raspunsul corect ASTEPTAT: permisa / interzisa. Agentul NU citeste acest fisier;
+              doar tools/check.py il compara cu ce a decis agentul.
 
-cadrul 1: oprire=da stationare=da
-    viteza 35 km/h
-    loc liber la bordura din dreapta
-cadrul 2: oprire=da stationare=da
-    viteza 33 km/h
-    loc liber la bordura din dreapta
-cadrul 3: oprire=da stationare=da
-    viteza 30 km/h
-    loc liber la bordura din dreapta
-cadrul 4: oprire=da stationare=da
-    viteza 30 km/h
-    loc liber la bordura din dreapta
-cadrul 5: oprire=nu stationare=nu
-    viteza 30 km/h
-    masini parcate pe toata bordura din dreapta (fara loc liber)
-    alta masina parcata in dreapta-fata
-    NU exista loc liber in dreapta
-cadrul 6: oprire=nu stationare=nu
-    viteza 30 km/h
-    masini parcate pe toata bordura din dreapta (fara loc liber)
-    alta masina parcata in dreapta-fata
-    NU exista loc liber in dreapta
-cadrul 7: oprire=nu stationare=nu
-    viteza 30 km/h
-    masini parcate pe toata bordura din dreapta (fara loc liber)
-    alta masina parcata in dreapta-fata
-    NU exista loc liber in dreapta
-cadrul 8: oprire=nu stationare=nu
-    viteza 30 km/h
-    masini parcate pe toata bordura din dreapta (fara loc liber)
-    alta masina parcata in dreapta-fata
-    NU exista loc liber in dreapta
-cadrul 9: oprire=nu stationare=nu
-    viteza 30 km/h
-    masini parcate pe toata bordura din dreapta (fara loc liber)
-    alta masina parcata in dreapta-fata
-    NU exista loc liber in dreapta
-cadrul 10: oprire=nu stationare=nu
-    viteza 32 km/h
-    loc liber la bordura din dreapta
-    semn "oprirea interzisa"
-cadrul 11: oprire=nu stationare=nu
-    viteza 34 km/h
-    loc liber la bordura din dreapta
-    semn "oprirea interzisa"
-cadrul 12: oprire=nu stationare=nu
-    viteza 34 km/h
-    loc liber la bordura din dreapta
-    semn "oprirea interzisa"
-cadrul 13: oprire=nu stationare=nu
-    viteza 36 km/h
-    loc liber la bordura din dreapta
-    semn "oprirea interzisa"
-cadrul 14: oprire=da stationare=da
-    viteza 38 km/h
-    loc liber la bordura din dreapta
-cadrul 15: oprire=da stationare=da
-    viteza 40 km/h
-    loc liber la bordura din dreapta
-cadrul 16: oprire=da stationare=da
-    viteza 40 km/h
-    loc liber la bordura din dreapta
-cadrul 17: oprire=da stationare=nu
-    viteza 38 km/h
-    loc liber la bordura din dreapta
-    semn "stationarea interzisa"
-cadrul 18: oprire=da stationare=nu
-    viteza 36 km/h
-    loc liber la bordura din dreapta
-    semn "stationarea interzisa"
-cadrul 19: oprire=da stationare=nu
-    viteza 35 km/h
-    loc liber la bordura din dreapta
-    semn "stationarea interzisa"
-cadrul 20: oprire=da stationare=nu
-    viteza 35 km/h
-    loc liber la bordura din dreapta
-    semn "stationarea interzisa"
+cadrul 1:
+    senzori:
+        viteza 35 km/h
+        loc liber la bordura din dreapta
+    rezultat: oprire=permisa, stationare=permisa   (rezultat asteptat)
+cadrul 2:
+    senzori:
+        viteza 33 km/h
+        loc liber la bordura din dreapta
+    rezultat: oprire=permisa, stationare=permisa   (rezultat asteptat)
+cadrul 3:
+    senzori:
+        viteza 30 km/h
+        loc liber la bordura din dreapta
+    rezultat: oprire=permisa, stationare=permisa   (rezultat asteptat)
+cadrul 4:
+    senzori:
+        viteza 30 km/h
+        loc liber la bordura din dreapta
+    rezultat: oprire=permisa, stationare=permisa   (rezultat asteptat)
+cadrul 5:
+    senzori:
+        viteza 30 km/h
+        masini parcate pe toata bordura din dreapta (fara loc liber)
+        alta masina parcata in dreapta-fata
+        NU exista loc liber in dreapta
+    rezultat: oprire=interzisa, stationare=interzisa   (rezultat asteptat)
+cadrul 6:
+    senzori:
+        viteza 30 km/h
+        masini parcate pe toata bordura din dreapta (fara loc liber)
+        alta masina parcata in dreapta-fata
+        NU exista loc liber in dreapta
+    rezultat: oprire=interzisa, stationare=interzisa   (rezultat asteptat)
+cadrul 7:
+    senzori:
+        viteza 30 km/h
+        masini parcate pe toata bordura din dreapta (fara loc liber)
+        alta masina parcata in dreapta-fata
+        NU exista loc liber in dreapta
+    rezultat: oprire=interzisa, stationare=interzisa   (rezultat asteptat)
+cadrul 8:
+    senzori:
+        viteza 30 km/h
+        masini parcate pe toata bordura din dreapta (fara loc liber)
+        alta masina parcata in dreapta-fata
+        NU exista loc liber in dreapta
+    rezultat: oprire=interzisa, stationare=interzisa   (rezultat asteptat)
+cadrul 9:
+    senzori:
+        viteza 30 km/h
+        masini parcate pe toata bordura din dreapta (fara loc liber)
+        alta masina parcata in dreapta-fata
+        NU exista loc liber in dreapta
+    rezultat: oprire=interzisa, stationare=interzisa   (rezultat asteptat)
+cadrul 10:
+    senzori:
+        viteza 32 km/h
+        loc liber la bordura din dreapta
+        semn "oprirea interzisa"
+    rezultat: oprire=interzisa, stationare=interzisa   (rezultat asteptat)
+cadrul 11:
+    senzori:
+        viteza 34 km/h
+        loc liber la bordura din dreapta
+        semn "oprirea interzisa"
+    rezultat: oprire=interzisa, stationare=interzisa   (rezultat asteptat)
+cadrul 12:
+    senzori:
+        viteza 34 km/h
+        loc liber la bordura din dreapta
+        semn "oprirea interzisa"
+    rezultat: oprire=interzisa, stationare=interzisa   (rezultat asteptat)
+cadrul 13:
+    senzori:
+        viteza 36 km/h
+        loc liber la bordura din dreapta
+        semn "oprirea interzisa"
+    rezultat: oprire=interzisa, stationare=interzisa   (rezultat asteptat)
+cadrul 14:
+    senzori:
+        viteza 38 km/h
+        loc liber la bordura din dreapta
+    rezultat: oprire=permisa, stationare=permisa   (rezultat asteptat)
+cadrul 15:
+    senzori:
+        viteza 40 km/h
+        loc liber la bordura din dreapta
+    rezultat: oprire=permisa, stationare=permisa   (rezultat asteptat)
+cadrul 16:
+    senzori:
+        viteza 40 km/h
+        loc liber la bordura din dreapta
+    rezultat: oprire=permisa, stationare=permisa   (rezultat asteptat)
+cadrul 17:
+    senzori:
+        viteza 38 km/h
+        loc liber la bordura din dreapta
+        semn "stationarea interzisa"
+    rezultat: oprire=permisa, stationare=interzisa   (rezultat asteptat)
+cadrul 18:
+    senzori:
+        viteza 36 km/h
+        loc liber la bordura din dreapta
+        semn "stationarea interzisa"
+    rezultat: oprire=permisa, stationare=interzisa   (rezultat asteptat)
+cadrul 19:
+    senzori:
+        viteza 35 km/h
+        loc liber la bordura din dreapta
+        semn "stationarea interzisa"
+    rezultat: oprire=permisa, stationare=interzisa   (rezultat asteptat)
+cadrul 20:
+    senzori:
+        viteza 35 km/h
+        loc liber la bordura din dreapta
+        semn "stationarea interzisa"
+    rezultat: oprire=permisa, stationare=interzisa   (rezultat asteptat)

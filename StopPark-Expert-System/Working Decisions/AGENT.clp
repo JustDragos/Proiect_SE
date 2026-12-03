@@ -1,16 +1,65 @@
-;;----------------------------------------------------------------------
+;;======================================================================
 ;;
-;;  DRIVER-AGENT: stopping (oprire) and parking (stationare) validation
+;;  MODULE AGENT  (the driver agent)
 ;;
-;;  Simplified Romanian traffic code, 10 veto rules R1-R10.
-;;  Both maneuvers are allowed by default. A veto rule does not retract
-;;  anything: it only asserts a ban belief
-;;      stop-banned  -> stopping AND parking prohibited
-;;      park-banned  -> parking prohibited only
-;;  The decision rules (salience -10) turn the bans into the two answers.
-;;  bel_pobj of a ban = the object that caused it (visible in debug mode).
+;;  Decides, for every frame, whether STOPPING (oprire) and PARKING (stationare)
+;;  are allowed. Both are allowed by default; veto rules R1-R10 only add a ban
+;;  belief (stop-banned = both prohibited, park-banned = parking only) and the
+;;  decision rules turn the bans into the two answers.
 ;;
-;;----------------------------------------------------------------------
+;;  Order of one frame (salience): 96 start timer | 93 percepts -> beliefs |
+;;    89 start cycle | 0 veto rules R1-R10 | -10 decisions | -50 print decisions |
+;;    -85 delete beliefs | -92 print decision time
+;;
+;;  Contains: module definition, debug globals, ag_bel template, frame start rules,
+;;            rules R1-R10, decision rules, print/cleanup/timer rules, ASK facts.
+;;
+;;======================================================================
+
+;
+;-------------Modul: DRIVER-AGENT
+;
+(defmodule AGENT
+    ;CLIPS 6.4 (import MAIN deftemplate initial-fact)
+    (import PERCEPT-MANAGER deftemplate timp)
+    (import PERCEPT-MANAGER deftemplate ag_percept)
+)
+
+(defglobal ?*ag-in-debug* = FALSE)
+; (defglobal ?*ag-in-debug* = TRUE)
+(defglobal ?*ag-percepts-in-debug* = FALSE)
+; (defglobal ?*ag-percepts-in-debug* = TRUE)
+
+; (defglobal ?*ag-measure-time* = FALSE)
+(defglobal ?*ag-measure-time* = TRUE)
+
+(deftemplate ag_bel
+    (slot bel_type) ; fluent|moment
+    (slot bel_pname) ; which property we're talking about: stopping-maneuver|parking-maneuver|stop-banned|park-banned|<percept property>
+    (slot bel_pval) ; bel_pname value: (prohibited|allowed) or (yes) or the percept value
+    (slot bel_pobj)
+)
+
+
+;;---------------------------- frame start: timer and percepts -> beliefs ----------------------------
+
+; Timer technique credit: Portik Annamaria & Stan Lavinia, CTI 2019
+(defrule AGENT::time_start "measure running time"
+  (declare (salience 96))
+  (timp (valoare ?t))
+=>
+  (assert (tstart (time))))
+
+(defrule AGENT::percepts_into_beliefs "copy each percept into a moment belief to separate pecepts and beliefs"
+  (declare (salience 93))
+  (timp (valoare ?t))
+  (ag_percept (percept_pobj ?pobj) (percept_pname ?pname) (percept_pval ?pval))
+=>
+  (if (eq ?*ag-percepts-in-debug* TRUE) then (printout t ?pobj "  " ?pname "  " ?pval crlf))
+  (assert (ag_bel (bel_type moment) (bel_pobj ?pobj) (bel_pname ?pname) (bel_pval ?pval)))
+)
+
+;;---------------------------- driver agent: veto rules and decisions ----------------------------
 
 ;
 ; Mandatory rule: start of the agent cycle
@@ -180,4 +229,54 @@
 =>
     (assert (ag_bel (bel_type moment) (bel_pname parking-maneuver) (bel_pval allowed)))
     (retract ?d)
+)
+
+;;---------------------------- print the decisions, clean up, stop the timer ----------------------------
+
+;
+;--------Print decision-----------------------------------
+;
+(defrule AGENT::tell
+    (declare (salience -50))
+    (timp (valoare ?)) ;make sure it fires each cycle
+    (ASK ?bprop)
+    ; ?fcvd <- (ag_bel (bel_type moment) (bel_timeslice 0) (bel_pname ?bprop) (bel_pval ?bval))
+    ?fcvd <- (ag_bel (bel_type moment) (bel_pname ?bprop) (bel_pval ?bval))
+=>
+    (printout t "         AGENT " ?bprop " " ?bval crlf)
+    (retract ?fcvd)
+)
+
+
+
+;
+;---------Delete instantaneous beliefs, i.e, those which are not fluents
+;
+(defrule AGENT::hk-eliminate-momentan-current-bel
+    (declare (salience -85))
+    (timp (valoare ?)) ;make sure it fires each cycle
+    ?fmcb <- (ag_bel (bel_type moment) (bel_pobj ?o) (bel_pname ?p) (bel_pval ?v))
+=>
+    (if (eq ?*ag-in-debug* TRUE) then (printout t "    <D>hk-eliminate-momentan-current-bel " ?o " " ?p " " ?v crlf))
+    (retract ?fmcb)
+)
+
+
+;
+;---------measure running time 
+;
+(defrule AGENT::time_end
+  (declare (salience -92))
+  ?fsta <- (tstart ?time_start)
+=>
+  (bind ?time_end (time))
+  (bind ?ex_time (- ?time_end ?time_start))
+  (if (eq ?*ag-measure-time* TRUE) then (printout t "            <M> AGENT Decision time: " ?ex_time " sec." crlf))
+  (retract ?fsta))
+
+;;---------------------------- which maneuvers are reported ----------------------------
+
+(deffacts AGENT::maneuvers-to-validate
+    (ASK stopping-maneuver)
+    (ASK parking-maneuver)
 )
