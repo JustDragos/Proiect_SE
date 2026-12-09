@@ -55,5 +55,5 @@
 (ag_percept
 	(percept_pobj elem2)
 	(percept_pname has_type)
-	(percept_pval end_of_restriction_sign)
+	(percept_pval end_of_no_stopping_zone)
 )

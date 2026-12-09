@@ -87,7 +87,7 @@ cadrul 14:
     senzori:
         viteza 38 km/h
         loc liber la bordura din dreapta
-        semn "sfarsitul tuturor restrictiilor": zona semnului de mai sus se incheie
+        semn "oprirea interzisa" cu panou "sfarsitul zonei": zona interdictiei se incheie (art. 66 (6))
     rezultat: oprire=permisa, stationare=permisa   (rezultat asteptat)
 cadrul 15:
     senzori:

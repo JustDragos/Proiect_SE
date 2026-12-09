@@ -162,7 +162,7 @@
 )
 
 ; R8 - inside the zone of a "no stopping" sign (art. 142 a): from the sign to the next intersection
-;      or end sign (art. 66 (6)); the sensors report the zone, not just the sign
+;      or a sign ending that prohibition (art. 66 (6)); the sensors report the zone, not just the sign
 (defrule AGENT::R8-semn_oprire_interzisa
     (timp (valoare ?t))
     (ag_bel (bel_type moment) (bel_pobj ?obj) (bel_pname isa) (bel_pval road_attribute))

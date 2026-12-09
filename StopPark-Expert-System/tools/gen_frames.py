@@ -61,9 +61,13 @@ FREE_RO = 'loc liber la bordura din dreapta'
 
 
 # A sign percept means "the car is inside the sign's zone": from the sign to the next intersection
-# or to an end sign (HG 1391/2006 art. 66 (6)). The zone ends here with an end sign.
-END = {'isa': 'road_attribute', 'has_type': 'end_of_restriction_sign'}
-END_RO = 'semn "sfarsitul tuturor restrictiilor": zona semnului de mai sus se incheie'
+# or to a sign announcing the end of that prohibition (HG 1391/2006 art. 66 (6)). The zone ends here
+# with that end sign (the same sign with an "end of zone" panel). The general "end of all restrictions"
+# sign would NOT do: it only ends restrictions on moving vehicles.
+def end_zone(kind):
+    ro = {'stopping': 'oprirea interzisa', 'parking': 'stationarea interzisa'}[kind]
+    return ({'isa': 'road_attribute', 'has_type': f'end_of_no_{kind}_zone'},
+            f'semn "{ro}" cu panou "sfarsitul zonei": zona interdictiei se incheie (art. 66 (6))')
 
 
 def car(pos, dist, typ='car'):
@@ -93,7 +97,7 @@ SCEN[1] = dict(
         static(rng(1, 6), car('right_front', 1200), 'masina parcata in dreapta-fata, la 12 m'),
         static(rng(7, 7), attr('no_parking_sign'), 'trece de semnul "stationarea interzisa": intra in zona lui'),
         static(rng(8, 12), attr('no_parking_sign'), 'in zona semnului "stationarea interzisa" (nicio intersectie de la semn)'),
-        static(rng(13, 13), END, END_RO),
+        static(rng(13, 13), *end_zone('parking')),
         # decoy: crosswalk seen far ahead (> 25 m), so R2 must not fire; the scenario ends before
         # the car gets within 25 m of it
         {f: ({'isa': 'road_elem', 'has_type': 'crosswalk', 'rel_pos': 'front',
@@ -180,7 +184,7 @@ SCEN[6] = dict(
         static(rng(5, 9), car('right_front', 700), 'alta masina parcata in dreapta-fata'),
         static(rng(10, 10), attr('no_stopping_sign'), 'trece de semnul "oprirea interzisa": intra in zona lui'),
         static(rng(11, 13), attr('no_stopping_sign'), 'in zona semnului "oprirea interzisa" (nicio intersectie de la semn)'),
-        static(rng(14, 14), END, END_RO),
+        static(rng(14, 14), *end_zone('stopping')),
         static(rng(17, 17), attr('no_parking_sign'), 'trece de semnul "stationarea interzisa": intra in zona lui'),
         static(rng(18, 20), attr('no_parking_sign'), 'in zona semnului "stationarea interzisa" (pana la capatul scenariului)'),
     ],
