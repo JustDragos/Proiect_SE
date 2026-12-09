@@ -1,0 +1,444 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[romanian]{babel}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage{booktabs,tabularx,array}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta}
+\usepackage{amssymb}
+\usepackage[hidelinks]{hyperref}
+\usepackage{enumitem}
+\setlist{itemsep=1pt,topsep=3pt}
+
+\lstdefinelanguage{clips}{
+  morekeywords={defrule,defmodule,deftemplate,deffacts,deffunction,defglobal,declare,salience,
+    assert,retract,not,exists,and,test,printout,bind,if,then,import,slot},
+  sensitive=true, morecomment=[l]{;}, morestring=[b]"}
+\lstset{basicstyle=\ttfamily\footnotesize, keywordstyle=\bfseries\color{blue!60!black},
+  commentstyle=\itshape\color{green!40!black}, stringstyle=\color{red!50!black},
+  frame=single, framerule=0.3pt, columns=fullflexible, breaklines=true, xleftmargin=4pt, xrightmargin=4pt}
+
+\newcommand{\Y}{\checkmark}
+\newcommand{\N}{$\times$}
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+\newcommand{\RN}[1]{{\footnotesize\color{gray!70!black}\texttt{#1}}}
+
+\title{\textbf{Sistem expert StopPark}\\[4pt]
+\large Un agent bazat pe reguli care decide când o mașină poate opri sau staționa,\\
+conform legislației rutiere românești în vigoare}
+\author{Sisteme Expert \\ Proiect de laborator \\ Gordan Timotei \& Erdic Dragoș}
+\date{Decembrie 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent
+StopPark este un sistem expert scris în CLIPS (care rulează nemodificat și în FuzzyCLIPS) și are rolul
+de modul de decizie al unui agent de asistență a șoferului. La fiecare 200\,ms primește un cadru de fapte
+de la senzori despre drum și răspunde la două întrebări: este permisă \emph{oprirea}? este permisă
+\emph{staționarea}? Răspunsurile urmează unsprezece reguli de interdicție derivate din HG~1391/2006
+(regulamentul de aplicare a OUG~195/2002), în forma consolidată în vigoare astăzi. Sistemul este testat
+pe șase scenarii a câte 20 de cadre; toate cele 120 de cadre dau răspunsul așteptat conform legii, iar
+o decizie durează aproximativ 60--70\,\textmu s.
+\end{abstract}
+
+\section{Descrierea problemei}
+
+Legea deosebește două manevre (OUG~195/2002, art.~63):
+\begin{itemize}
+  \item \textbf{Oprirea}: imobilizarea vehiculului pe cel mult 5 minute, cu șoferul lângă vehicul.
+  \item \textbf{Staționarea}: imobilizarea vehiculului pe mai mult de 5 minute sau cu șoferul plecat de
+        lângă vehicul.
+\end{itemize}
+În ambele cazuri vehiculul trebuie să stea la marginea părții carosabile, paralel cu aceasta
+(art.~63 alin.~(5)). HG~1391/2006 enumeră apoi locurile unde oprirea este interzisă (art.~142, plus
+art.~141 alin.~(7) pentru tuneluri) și locurile unde staționarea este interzisă (art.~143). Orice loc
+unde oprirea este interzisă interzice și staționarea (art.~143 lit.~a), dar invers nu: de exemplu,
+indicatorul ,,Staționarea interzisă'' permite totuși o oprire scurtă.
+
+Pentru fiecare cadru agentul dă una din trei combinații:
+\begin{center}
+\begin{tabular}{lcc}
+\toprule
+Situație & Oprire & Staționare \\
+\midrule
+Nicio restricție                  & permisă   & permisă \\
+Doar o restricție de staționare   & permisă   & interzisă \\
+O restricție de oprire            & interzisă & interzisă \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\section{Arhitectura}
+
+Sistemul păstrează arhitectura cu trei module a unui sistem expert anterior pentru depășire. Modulele
+CLIPS au agende separate; modulul \texttt{MAIN} predă controlul celorlalte două prin \texttt{focus},
+condus de faptul \texttt{secventa}.
+
+\begin{center}
+\begin{tikzpicture}[node distance=1.0cm and 1.6cm, box/.style={draw,rounded corners,align=center,
+    minimum width=3.4cm,minimum height=1.0cm,font=\small}, >=Stealth]
+  \node[box] (main) {\texttt{MAIN}\\planificator (\texttt{secventa})};
+  \node[box, below left=of main] (pm) {\texttt{PERCEPT-MANAGER}\\încarcă \texttt{t<timp>.clp}};
+  \node[box, below right=of main] (ag) {\texttt{AGENT}\\\texttt{AGENT.clp} + \texttt{RULES.clp}};
+  \node[box, below=1.2cm of pm, fill=gray!10] (files) {\texttt{percepts/sceneN/}\\\texttt{t1.clp \ldots t20.clp}};
+  \node[box, below=1.2cm of ag, fill=gray!10] (out) {ieșire: \texttt{AGENT stopping-maneuver \ldots}\\
+     \texttt{AGENT parking-maneuver \ldots}};
+  \draw[->] (main) -- node[above left,font=\footnotesize]{1. focus} (pm);
+  \draw[->] (main) -- node[above right,font=\footnotesize]{2. focus} (ag);
+  \draw[->] (files) -- node[left,font=\footnotesize]{\texttt{sensor\_fact}} (pm);
+  \draw[->] (pm) -- node[below,font=\footnotesize]{percepții} (ag);
+  \draw[->] (ag) -- (out);
+\end{tikzpicture}
+\end{center}
+
+\begin{description}
+  \item[\texttt{MAIN}] rulează în buclă: focus pe \texttt{PERCEPT-MANAGER}, apoi pe \texttt{AGENT}.
+  \item[\texttt{PERCEPT-MANAGER}] are trei reguli: \texttt{delete-previous-frame-facts} șterge faptele
+        cadrului anterior, \texttt{advance-time} incrementează ceasul \texttt{(timp (valoare ?t))}, iar
+        \texttt{load-next-frame-or-stop} încarcă \texttt{percepts/sceneN/t?t.clp}. Fișierul este mai întâi
+        deschis cu \texttt{open}; dacă nu există, apelează \texttt{halt} și rularea se oprește (în CLIPS~6.4
+        un \texttt{load-facts} eșuat nu raportează eroarea, așa că oprirea nu se poate baza pe el).
+  \item[\texttt{AGENT}] copiază fiecare percepție într-o convingere, declanșează regulile de interdicție,
+        decide, afișează cele două răspunsuri și timpul de decizie, apoi șterge toate convingerile cadrului.
+\end{description}
+
+\textbf{Organizarea fișierelor.} Fiecare modul are propriul fișier în \texttt{Working Decisions/}. Modulul
+\texttt{AGENT} este împărțit în două: \texttt{AGENT.clp} conține definiția modulului, șablonul
+\texttt{belief}, cronometrul, copierea percepțiilor, afișarea, curățarea și faptele \texttt{ASK}, iar
+\texttt{RULES.clp} conține doar regulile de circulație (R1--R11, cele patru reguli \texttt{decide-*} și
+deschiderea ciclului de decizie). Astfel o regulă legală se găsește și se verifică într-un singur fișier, iar
+modificările de reguli nu intră în conflict cu cele de infrastructură. Fișierul \texttt{go} încarcă, în
+ordine, \texttt{MAIN.clp}, \texttt{PERCEPT-MANAGER.clp}, \texttt{AGENT.clp} și \texttt{RULES.clp}, pentru că
+regulile folosesc modulul și șablonul definite în \texttt{AGENT.clp}.
+
+\subsection{Un cadru în interiorul agentului}
+
+Ordinea regulilor din \texttt{AGENT} este fixată prin \emph{salience}:
+
+\begin{center}
+\begin{tabularx}{\textwidth}{rlL}
+\toprule
+Salience & Regulă & Rol \\
+\midrule
+96   & \texttt{start-decision-timer} & pornește cronometrul \\
+93   & \texttt{copy-sensor-facts-into-beliefs} & fiecare \texttt{sensor\_fact} devine un \texttt{belief} de tip \texttt{moment} \\
+89   & \texttt{open-decisions-for-this-frame} & adaugă \texttt{(decision-pending stopping)} și \texttt{(decision-pending parking)} \\
+0    & R1 \ldots R11 & reguli de interdicție: adaugă convingeri \texttt{stop-banned} sau \texttt{park-banned} \\
+$-10$ & \texttt{decide-*} (4 reguli) & transformă interdicțiile în cele două răspunsuri, consumând jetoanele \\
+$-50$ & \texttt{print-decisions} & afișează răspunsurile \\
+$-85$ & \texttt{clear-frame-beliefs} & șterge convingerile cadrului \\
+$-92$ & \texttt{print-decision-time} & afișează timpul de decizie \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+Două alegeri de proiectare contează:
+\begin{itemize}
+  \item \textbf{Regulile de interdicție doar adaugă fapte.} Sistemul de depășire ștergea un fapt comun
+    ,,permis''; aici fiecare regulă adaugă propria interdicție, etichetată cu obiectul care a cauzat-o.
+    Mai multe reguli pot declanșa pe același cadru fără conflict, iar urma de debug numește fiecare cauză.
+  \item \textbf{Un jeton \texttt{decision-pending} pentru fiecare manevră.} Fiecare regulă \texttt{decide-*}
+    retrage jetonul, deci se ia exact o decizie pe manevră pe cadru. Fără el, regula ,,permis'' ar
+    declanșa din nou după ce regula de curățare șterge interdicțiile.
+\end{itemize}
+
+\begin{lstlisting}[language=clips]
+(defrule AGENT::decide-parking-prohibited-when-any-ban
+    (declare (salience -10))
+    ?d <- (decision-pending parking)
+    (exists (belief (lifetime moment) (property stop-banned|park-banned)))
+=>
+    (assert (belief (lifetime moment) (property parking-maneuver) (value prohibited)))
+    (retract ?d))
+\end{lstlisting}
+
+\section{Reprezentarea cunoștințelor}
+
+\subsection{Percepții și convingeri}
+
+Un cadru este o mulțime de triplete obiect--proprietate--valoare, toate de același șablon:
+
+\begin{lstlisting}[language=clips]
+(deftemplate sensor_fact (slot property) (slot value) (slot object))
+(deftemplate belief (slot lifetime) (slot property) (slot value) (slot object))
+\end{lstlisting}
+
+De exemplu, faptul
+\begin{lstlisting}[language=clips]
+(sensor_fact (object thing2) (property distance_cm) (value 1825))
+\end{lstlisting}
+se citește ,,obiectul \texttt{thing2} se află la 18,25\,m''. Distanțele și vizibilitatea sunt în
+centimetri, viteza în km/h; unitatea apare chiar în numele proprietății (\texttt{distance\_cm},
+\texttt{visibility\_cm}, \texttt{speed\_kmh}). Fiecare cadru începe cu obiectul \texttt{frame}, mașina proprie
+(\texttt{own\_car}) și viteza ei; fiecare alt obiect (\texttt{thing1}, \texttt{thing2}, \ldots) are
+\texttt{part\_of frame}, o clasă \texttt{is\_a} și proprietăți:
+
+\begin{center}
+\small
+\begin{tabularx}{\textwidth}{llL}
+\toprule
+\texttt{is\_a} & Proprietate & Valori \\
+\midrule
+\texttt{road\_elem} & \texttt{type} & \texttt{intersection}, \texttt{crosswalk}, \texttt{railway\_level\_crossing},
+   \texttt{tram\_station}, \texttt{tram\_station\_without\_shelter}, \texttt{bus\_station} \\
+ & \texttt{position} & \texttt{front}, \texttt{right\_front}, \texttt{back} (deja depășit) \\
+ & \texttt{distance\_cm} & număr (cm) \\
+\texttt{road\_nature} & \texttt{type} & \texttt{curve}, \texttt{slope}, \texttt{fog}, \texttt{bridge},
+   \texttt{under\_bridge}, \texttt{viaduct}, \texttt{tunnel} \\
+ & \texttt{visibility\_cm} & număr (cm) \\
+\texttt{road\_attribute} & \texttt{type} & \texttt{free\_space}, \texttt{tram\_tracks}, \texttt{no\_stopping\_sign},
+   \texttt{no\_parking\_sign}, \texttt{end\_of\_no\_stopping\_zone}, \texttt{end\_of\_no\_parking\_zone} \\
+ & \texttt{position} & \texttt{right} (pentru \texttt{free\_space}) \\
+\texttt{vehicle} & \texttt{type} & \texttt{car}, \texttt{bus}, \texttt{tram}, \ldots{} (doar pentru realism, nicio regulă nu le citește) \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+Agentul copiază fiecare percepție într-o convingere cu aceleași trei valori:
+\texttt{(belief (lifetime moment) (object \ldots) (property \ldots) (value \ldots))}.
+
+\subsection{Zonele indicatoarelor}
+
+O percepție de indicator (\texttt{no\_stopping\_sign}, \texttt{no\_parking\_sign}) înseamnă că mașina se află
+\emph{în zona} acelui indicator, așa cum o raportează sistemul de hărți, nu că indicatorul se vede de la
+distanță. Conform HG~1391/2006 art.~66 alin.~(6), un indicator de interdicție se aplică de la indicator
+până la cea mai apropiată intersecție sau până la un indicator care anunță sfârșitul interdicției. În
+scenarii zona se termină cu același indicator, însoțit de panoul ,,sfârșitul zonei''. Indicatorul general
+,,Sfârșitul tuturor restricțiilor'' nu este folosit intenționat: el încheie doar restricțiile pentru
+vehiculele în mers (viteză, depășire), nu interdicțiile de oprire sau staționare.
+
+\subsection{Senzori}
+
+Percepțiile provin de la următorii senzori (timpii de răspuns sunt preluați din proiectul de depășire):
+
+\begin{center}
+\small
+\begin{tabularx}{\textwidth}{lLr}
+\toprule
+Senzor & Furnizează & Timp de răspuns \\
+\midrule
+LiDAR / telemetru laser & distanțe până la treceri, stații, vehicule & $<5$\,ms \\
+Senzori ultrasonici (oglinzi) & loc liber la bordura din dreapta & $<1$\,ms \\
+Cameră stereo & adâncimea vizibilității, bordură, marcaje & 10--30\,ms \\
+Poziționare PPP / RTK & poziție, precizie de ordinul cm & $<5$\,ms \\
+Sistem de hărți & stații, treceri, poduri, viaducte, tuneluri, zone de indicatoare & 5\,ms + 150\,ms \\
+Giroscop & pantă & $<1$\,ms \\
+Cameră frontală + clasificator DL & indicatoare, stații, linii de tramvai, treceri & 16\,ms + 150\,ms \\
+Senzor de viteză (CAN) & viteza proprie & $\approx$10--20\,ms \\
+\bottomrule
+\end{tabularx}
+\end{center}
+Calea cea mai lentă este camera + clasificatorul, circa 166\,ms, care încape în cadrul de 200\,ms.
+
+\section{Baza de reguli}
+
+\subsection{Reguli de interdicție}
+
+Toate regulile sunt în \texttt{Working Decisions/RULES.clp}. Numele lor spun ce interzic și unde
+(de exemplu \texttt{R1-no-stopping-near-intersection}).
+
+\begin{center}
+\small
+\begin{tabularx}{\textwidth}{lLccl}
+\toprule
+Nr. & Se declanșează când (numele regulii) & Opr. & Staț. & Lege \\
+\midrule
+R1 & intersecție \texttt{front}/\texttt{back}, $<25$\,m\newline\RN{R1-no-stopping-near-intersection} & \N & \N & art.~142 lit.~f \\
+R2 & trecere de pietoni \texttt{front}/\texttt{back}, $<25$\,m\newline\RN{R2-no-stopping-near-crosswalk} & \N & \N & art.~142 lit.~e \\
+R3 & trecere la nivel cu calea ferată \texttt{front}/\texttt{back}, $<50$\,m\newline\RN{R3-no-stopping-near-railway-crossing} & \N & \N & art.~142 lit.~b \\
+R4 & stație de tramvai/autobuz \texttt{front}/\texttt{right\_front}/\texttt{back}, $<25$\,m\newline\RN{R4-no-stopping-near-public-transport-stop} & \N & \N & art.~142 lit.~g \\
+R5 & linii de tramvai prezente\newline\RN{R5-no-stopping-on-tram-tracks} & \N & \N & art.~142 lit.~l \\
+R6 & pe pod, sub pod, pe viaduct, în tunel\newline\RN{R6-no-stopping-on-bridge-or-in-tunnel} & \N & \N & art.~142 lit.~c, 141(7) \\
+R7 & orice natură a drumului cu vizibilitate $<50$\,m\newline\RN{R7-no-stopping-when-visibility-under-50m} & \N & \N & art.~142 lit.~d \\
+R8 & în zona ,,Oprirea interzisă''\newline\RN{R8-no-stopping-in-no-stopping-zone} & \N & \N & art.~142 lit.~a, 66(6) \\
+R9 & în zona ,,Staționarea interzisă''\newline\RN{R9-no-parking-in-no-parking-zone} & \Y & \N & art.~143 lit.~b, 66(6) \\
+R10 & niciun loc liber la bordura din dreapta\newline\RN{R10-no-stopping-without-free-kerb-space} & \N & \N & OUG art.~63(5) \\
+R11 & pe pantă, indiferent de vizibilitate\newline\RN{R11-no-parking-on-slope} & \Y & \N & art.~143 lit.~e \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\noindent\Y{} = regula nu interzice; \N{} = regula interzice. Articolele sunt din HG~1391/2006, cu excepția
+celor marcate OUG.
+
+Legea interzice oprirea atât \emph{înainte, cât și după} intersecții, treceri de pietoni, treceri la nivel
+cu calea ferată și stații. De aceea R1--R4 acceptă și \texttt{position back}: un element tocmai depășit
+interzice în continuare cât timp este mai aproape decât pragul. O regulă de interdicție tipică:
+
+\begin{lstlisting}[language=clips]
+; R3 - railway level crossing closer than 50 m, before or after it (art. 142 b)
+(defrule AGENT::R3-no-stopping-near-railway-crossing
+    (timp (valoare ?t))
+    (belief (lifetime moment) (object ?obj) (property is_a) (value road_elem))
+    (belief (lifetime moment) (object ?obj) (property type) (value railway_level_crossing))
+    (belief (lifetime moment) (object ?obj) (property position) (value front|back))
+    (belief (lifetime moment) (object ?obj) (property distance_cm)
+            (value ?d&:(numberp ?d)&:(< ?d 5000)))
+=>
+    (debug-ban R3-no-stopping-near-railway-crossing stop-banned ?obj)
+    (assert (belief (lifetime moment) (property stop-banned) (value yes) (object ?obj))))
+\end{lstlisting}
+
+R10 este singura regulă care se declanșează la \emph{absența} unui fapt. Este condiționată de
+jetonul \texttt{decision-pending} al opririi, ca să nu poată declanșa din nou după ce cadrul a fost decis:
+
+\begin{lstlisting}[language=clips]
+(defrule AGENT::R10-no-stopping-without-free-kerb-space
+    (timp (valoare ?t))
+    (decision-pending stopping)
+    (not (and (belief (lifetime moment) (object ?o) (property type) (value free_space))
+              (belief (lifetime moment) (object ?o) (property position) (value right))))
+=>
+    (debug-ban R10-no-stopping-without-free-kerb-space stop-banned kerb)
+    (assert (belief (lifetime moment) (property stop-banned) (value yes) (object kerb))))
+\end{lstlisting}
+
+\subsection{Ce nu este modelat}
+
+Pentru a păstra baza de reguli mică, următoarele cazuri din art.~142--143 sunt lăsate deoparte: sensurile
+giratorii, porțiunile cu depășirea interzisă, oprirea lângă un alt vehicul oprit, acoperirea
+indicatoarelor, indicatoarele de drum îngust și de prioritate, pistele de biciclete și benzile rezervate,
+trotuarele, autostrăzile și drumurile europene (art.~142 lit.~h--k, m--p); drumurile mai înguste de 6\,m,
+căile de acces, staționarea alternativă și cu durată limitată (art.~143 lit.~c, d, f). Simplificări
+cunoscute în regulile modelate: R5 nu verifică dacă mașina ar bloca efectiv tramvaiul, iar agentul nu are
+memorie, deci zona unui indicator trebuie raportată de sistemul de hărți în fiecare cadru.
+
+\section{Scenarii de test}
+
+Cele șase scenarii a câte 20 de cadre se află în \texttt{percepts/scene1} \ldots{} \texttt{scene6}. Cadrele
+sunt generate de \texttt{tools/gen\_frames.py}; fiecare fișier \texttt{scenes/scenariul N} descrie, pentru
+fiecare cadru, citirile senzorilor și răspunsul așteptat, scris manual. \texttt{tools/check.py} rulează
+agentul și compară ieșirea lui cu aceste răspunsuri. În tabelul de mai jos, P/I dă (oprire, staționare):
+P = permisă, I = interzisă.
+
+\begin{center}
+\small
+\begin{tabularx}{\textwidth}{clLl}
+\toprule
+Nr. & Poveste & Cadre și răspunsuri așteptate & Reguli declanșate \\
+\midrule
+1 & Stradă rezidențială & 1--6 PP; 7--12 PI (zonă ,,Staționarea interzisă''); 13 indicator de sfârșit de zonă,
+  13--20 PP (trecere de pietoni la 42$\to$33\,m în față: fără interdicție) & R9$\times$6 \\
+2 & Intersecție și trecere & 1--4 PP; 5--13 II (intersecție în față, apoi la $<25$\,m în spate); 14 PP
+  (27,8\,m în spate, trecerea la 27\,m în față); 15--20 II (trecere de pietoni) & R1$\times$9, R2$\times$6 \\
+3 & Transport public & 1--5 PP; 6--16 II (stație de tramvai; 12--14 și linii de tramvai); 17 PP;
+  18--20 II (stație de autobuz) & R4$\times$14, R5$\times$3 \\
+4 & Cale ferată, pod & 1--3 PI (pantă); 4--14 II (trecerea, apoi la $<50$\,m în spate); 15 PP
+  (56,6\,m în spate); 16--19 II (pod); 20 PP & R11$\times$3, R3$\times$11, R6$\times$4 \\
+5 & Drum de munte & 1--4 PP; 5--9 II (curbă); 10--11 PP (ceață, vizibilitate 70\,m); 12 II (ceață, 30\,m);
+  13--15 PI (pantă); 16--17 II (pantă, vizibilitate redusă); 18--19 II (viaduct); 20 II (tunel)
+  & R7$\times$8, R11$\times$5, R6$\times$3 \\
+6 & Bordură aglomerată & 1--4 PP; 5--9 II (niciun loc liber); 10--13 II (zonă ,,Oprirea interzisă''); 14 indicator de
+  sfârșit de zonă, 14--16 PP; 17--20 PI (zonă ,,Staționarea interzisă'') & R10$\times$5, R8$\times$4, R9$\times$4 \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+Fiecare regulă se declanșează în cel puțin un scenariu, iar fiecare scenariu conține un cadru ,,de limită''
+în care un element este chiar în afara distanței de interdicție (de exemplu 27,8\,m sau 56,6\,m în spate),
+care verifică faptul că pragurile sunt stricte. Un element depășit rămâne în cadre până iese din zona sa de
+interdicție, deci nu dispare niciodată din senzori cât timp legea încă se aplică.
+
+\textbf{Simplificare cunoscută.} Distanțele scad mai repede decât ar da \texttt{speed\_kmh} $\times$ 200\,ms
+(la 40\,km/h mașina parcurge circa 2,2\,m pe cadru). Apropierea este comprimată pentru a păstra 20 de cadre pe
+scenariu. Regulile citesc doar \texttt{distance\_cm}, deci deciziile nu sunt afectate.
+
+\subsection{Exemplu de cadru}
+
+Cadrul 6 din scenariul 2 (prescurtat): bordura din dreapta este liberă, iar o intersecție se află la
+18,25\,m în față.
+
+\begin{lstlisting}[language=clips]
+(sensor_fact (object thing1) (property type)        (value free_space))
+(sensor_fact (object thing1) (property position)    (value right))
+(sensor_fact (object thing2) (property is_a)        (value road_elem))
+(sensor_fact (object thing2) (property type)        (value intersection))
+(sensor_fact (object thing2) (property position)    (value front))
+(sensor_fact (object thing2) (property distance_cm) (value 1825))
+\end{lstlisting}
+
+R1 se declanșează pe \texttt{thing2}, iar agentul afișează (fragment, cu depanarea activă):
+\begin{lstlisting}
+    <D>open-decisions-for-this-frame t=6: stopping and parking allowed by default
+    <D>R1-no-stopping-near-intersection -> stop-banned (cause thing2)
+         AGENT parking-maneuver prohibited
+         AGENT stopping-maneuver prohibited
+\end{lstlisting}
+
+\section{Rezultate}
+
+\subsection{Corectitudine}
+
+\texttt{tools/check.py} dă \textbf{120 / 120} cadre identice cu răspunsul așteptat, atât pe CLIPS~6.30, cât
+și pe FuzzyCLIPS~6.31, și după refactorizarea care a mutat regulile în \texttt{RULES.clp} și a redenumit
+faptele și regulile. Regulile și scenariile au fost verificate și cadru cu cadru, cu depanarea activă, față de
+textele consolidate ale HG~1391/2006 și OUG~195/2002.
+
+\subsection{Timpul de decizie}
+
+Fiecare scenariu a fost rulat de 10 ori; pentru fiecare cadru s-a înregistrat timpul de decizie,
+de la regula \texttt{start-decision-timer} până la regula \texttt{print-decision-time}. Datele brute se află
+în \texttt{docs/timing.csv}. Măsurat cu FuzzyCLIPS pe un PC cu Linux, înainte de adăugarea regulii R11 și de redenumiri (o regulă în plus
+nu schimbă ordinul de mărime):
+
+\begin{center}
+\begin{tabular}{crrr}
+\toprule
+Scenariu & Medie & Abatere std. & Maxim \\
+\midrule
+1 & 59,7\,\textmu s & 13,2\,\textmu s & 104\,\textmu s \\
+2 & 65,9\,\textmu s & 16,5\,\textmu s & 140\,\textmu s \\
+3 & 67,9\,\textmu s & 14,8\,\textmu s & 139\,\textmu s \\
+4 & 64,3\,\textmu s & 16,6\,\textmu s & 136\,\textmu s \\
+5 & 61,1\,\textmu s & 12,6\,\textmu s & 122\,\textmu s \\
+6 & 59,1\,\textmu s & 11,2\,\textmu s & 114\,\textmu s \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+La 50\,km/h (13,9\,m/s), cel mai mare timp de decizie, 140\,\textmu s, corespunde unui parcurs de circa
+2\,mm. Gâtul de sticlă real este percepția: cele 166\,ms ale camerei + clasificatorului înseamnă circa
+2,3\,m la aceeași viteză. Cea mai mică zonă de interdicție are 25\,m, deci mașina primește răspunsul cu mult
+înainte să ajungă în vreo zonă.
+
+\section{Instalare și utilizare}
+
+Ambele motoare rulează în WSL (Ubuntu 24.04). CLIPS vine din distribuție; FuzzyCLIPS se compilează din surse:
+
+\begin{lstlisting}[language=bash]
+sudo apt install clips                       # CLIPS 6.30
+git clone https://github.com/garydriley/FuzzyCLIPS631
+cd FuzzyCLIPS631/source && make fzclips      # produce fz_clips
+sudo cp fz_clips /usr/local/bin/fzclips
+\end{lstlisting}
+
+Rularea unui scenariu și verificarea tuturor:
+
+\begin{lstlisting}[language=bash]
+./run.sh 2                    # scenariul 2 cu CLIPS
+CLIPS=fzclips ./run.sh 2      # acelasi cu FuzzyCLIPS
+python3 tools/check.py        # toate cele 6 scenarii vs. raspunsurile asteptate
+\end{lstlisting}
+
+Pentru a vedea de ce s-a declanșat fiecare interdicție, se setează \texttt{?*debug*} la \texttt{TRUE}
+în \texttt{MAIN.clp} (un singur comutator pentru toate modulele); \texttt{?*measure-time*} din
+\texttt{AGENT.clp} controlează afișarea timpului de decizie. Cadrele se regenerează cu \texttt{python3 tools/gen\_frames.py}, rulat în WSL ca
+fișierele să păstreze terminațiile de linie LF.
+
+\section{Surse legislative}
+
+\begin{itemize}
+  \item HG 1391/2006, Regulamentul de aplicare a OUG 195/2002, forma consolidată din 19.07.2024:
+        art.~66 alin.~(6), 141 alin.~(7), 142, 143.\\
+        \url{https://legislatie.just.ro/Public/DetaliiDocument/285008}
+  \item OUG 195/2002 privind circulația pe drumurile publice, forma consolidată din 06.11.2026: art.~63.\\
+        \url{https://legislatie.just.ro/Public/DetaliiDocument/315458}
+\end{itemize}
+
+\end{document}
