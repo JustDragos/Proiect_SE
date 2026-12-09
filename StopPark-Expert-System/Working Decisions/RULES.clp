@@ -7,7 +7,7 @@
     (declare (salience 89))
     (timp (valoare ?t))
 =>
-    (if (eq ?*ag-in-debug* TRUE) then
+    (if (eq ?*debug* TRUE) then
         (printout t "    <D>open-decisions-for-this-frame t=" ?t ": stopping and parking allowed by default" crlf))
     ; one token per maneuver: each decision rule fires exactly once per frame
     (assert (decision-pending stopping) (decision-pending parking))
@@ -15,7 +15,7 @@
 
 ; Helper: print the cause of a ban in debug mode
 (deffunction AGENT::debug-ban (?rule ?kind ?obj)
-    (if (eq ?*ag-in-debug* TRUE) then
+    (if (eq ?*debug* TRUE) then
         (printout t "    <D>" ?rule " -> " ?kind " (cause " ?obj ")" crlf)))
 
 ; Veto rules

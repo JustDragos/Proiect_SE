@@ -24,7 +24,7 @@ Output per frame:
             <M> AGENT Decision time: 6.1e-05 sec.
 ```
 
-Debug: set `?*ag-in-debug*` to `TRUE` in `Working Decisions/AGENT.clp`. Each ban then prints its rule and cause object.
+Debug: set `?*debug*` to `TRUE` in `Working Decisions/MAIN.clp` (one switch for all modules). Each ban then prints its rule and cause object.
 
 ## Files
 

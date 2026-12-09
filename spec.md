@@ -308,7 +308,7 @@ result go into `scenes/scenariul N` (as before), one frame per entry, so they ca
 
 ## 8. Performance measurement
 
-* `?*ag-measure-time*` enables a `<M> AGENT Decision time: x sec.` line per frame (inherited; `start-decision-timer` at
+* `?*measure-time*` enables a `<M> AGENT Decision time: x sec.` line per frame (inherited; `start-decision-timer` at
   salience 96 → `print-decision-time` at −92).
 * Method (inherited from `DocuSE.ods`): 10 runs per frame per scenario; mean and standard deviation per frame,
   then per scenario. For 20-frame scenarios the sheet needs 20 rows per scenario.
@@ -335,7 +335,7 @@ rules and initial facts — then `RULES.clp`, the traffic rules of module `AGENT
 Choose a scenario with `./run.sh N`, or by editing `?*perceptsDir*` (`./percepts/sceneN/`) in
 `Working Decisions/PERCEPT-MANAGER.clp`. `?*totalNrRules*` (in `MAIN.clp`) is only a safety cap; the run halts by itself.
 
-Debug switches are unchanged (`?*ag-in-debug*`, `?*ag-percepts-in-debug*`, `?*ag-measure-time*`, …).
+Debug output has one switch, `?*debug*` (in `MAIN.clp`, imported by the other modules); `?*measure-time*` (in `AGENT.clp`) controls the decision-time line.
 
 ## 10. Planned repository layout
 

@@ -1,19 +1,13 @@
 ;; MODULE AGENT: timer, sensor facts -> beliefs, printing, cleanup. Traffic rules are in RULES.clp.
 
-; Module AGENT
 (defmodule AGENT
-    ;CLIPS 6.4 (import MAIN deftemplate initial-fact)
+    (import MAIN defglobal debug)
     (import PERCEPT-MANAGER deftemplate timp)
     (import PERCEPT-MANAGER deftemplate sensor_fact)
 )
 
-(defglobal ?*ag-in-debug* = FALSE)
-; (defglobal ?*ag-in-debug* = TRUE)
-(defglobal ?*ag-percepts-in-debug* = FALSE)
-; (defglobal ?*ag-percepts-in-debug* = TRUE)
-
-; (defglobal ?*ag-measure-time* = FALSE)
-(defglobal ?*ag-measure-time* = TRUE)
+; TRUE prints the decision time of every frame
+(defglobal ?*measure-time* = TRUE)
 
 (deftemplate belief
     (slot lifetime) ; fluent|moment
@@ -36,7 +30,7 @@
   (timp (valoare ?t))
   (sensor_fact (object ?pobj) (property ?pname) (value ?pval))
 =>
-  (if (eq ?*ag-percepts-in-debug* TRUE) then (printout t ?pobj "  " ?pname "  " ?pval crlf))
+  (if (eq ?*debug* TRUE) then (printout t ?pobj "  " ?pname "  " ?pval crlf))
   (assert (belief (lifetime moment) (object ?pobj) (property ?pname) (value ?pval)))
 )
 
@@ -60,7 +54,7 @@
     (timp (valoare ?)) ;make sure it fires each cycle
     ?fmcb <- (belief (lifetime moment) (object ?o) (property ?p) (value ?v))
 =>
-    (if (eq ?*ag-in-debug* TRUE) then (printout t "    <D>clear-frame-beliefs " ?o " " ?p " " ?v crlf))
+    (if (eq ?*debug* TRUE) then (printout t "    <D>clear-frame-beliefs " ?o " " ?p " " ?v crlf))
     (retract ?fmcb)
 )
 
@@ -71,7 +65,7 @@
 =>
   (bind ?time_end (time))
   (bind ?ex_time (- ?time_end ?time_start))
-  (if (eq ?*ag-measure-time* TRUE) then (printout t "            <M> AGENT Decision time: " ?ex_time " sec." crlf))
+  (if (eq ?*measure-time* TRUE) then (printout t "            <M> AGENT Decision time: " ?ex_time " sec." crlf))
   (retract ?fsta))
 
 ; Which maneuvers are reported
