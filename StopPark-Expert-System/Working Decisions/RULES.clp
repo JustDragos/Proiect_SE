@@ -1,27 +1,8 @@
-;;======================================================================
-;;
-;;  TRAFFIC RULES of module AGENT  (loaded right after AGENT.clp)
-;;
-;;  The rules that decide whether STOPPING (oprire) and PARKING (stationare)
-;;  are allowed. Both are allowed by default; the veto rules R1-R11 only add a
-;;  ban belief (stop-banned = both prohibited, park-banned = parking only) and
-;;  the decision rules turn the bans into the two answers.
-;;
-;;  They belong to module AGENT (every rule is named AGENT::...), so they see
-;;  the same facts, globals and templates as the rest of the agent. The
-;;  plumbing around them (timer, copying sensor facts, printing, cleanup)
-;;  stays in AGENT.clp.
-;;
-;;  Contains: open-decisions-for-this-frame (priority 89), debug-ban helper,
-;;            veto rules R1-R11 (priority 0), 4 decision rules (priority -10).
-;;
-;;======================================================================
+;; Traffic rules of module AGENT: R1-R11 veto rules and the decision rules (loaded after AGENT.clp).
 
-;;---------------------------- start of the decision cycle ----------------------------
+; Start of the decision cycle
 
-;
 ; Mandatory rule: start of the agent cycle
-;
 (defrule AGENT::open-decisions-for-this-frame
     (declare (salience 89))
     (timp (valoare ?t))
@@ -32,14 +13,12 @@
     (assert (decision-pending stopping) (decision-pending parking))
 )
 
-;
 ; Helper: print the cause of a ban in debug mode
-;
 (deffunction AGENT::debug-ban (?rule ?kind ?obj)
     (if (eq ?*ag-in-debug* TRUE) then
         (printout t "    <D>" ?rule " -> " ?kind " (cause " ?obj ")" crlf)))
 
-;;---------------------------- veto rules ----------------------------
+; Veto rules
 
 ; R1 - intersection closer than 25 m, before or after it (HG 1391/2006 art. 142 f)
 (defrule AGENT::R1-no-stopping-near-intersection
@@ -161,7 +140,7 @@
     (assert (belief (lifetime moment) (property park-banned) (value yes) (object ?obj)))
 )
 
-;;--------------------------- decision rules ---------------------------
+; Decision rules
 
 (defrule AGENT::decide-stopping-prohibited-when-stop-banned
     (declare (salience -10))

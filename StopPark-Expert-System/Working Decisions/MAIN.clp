@@ -1,19 +1,6 @@
-;;======================================================================
-;;
-;;  MODULE MAIN
-;;
-;;  Scheduler. Passes control between the other two modules in turn
-;;  (secventa PERCEPT-MANAGER AGENT) and asserts a `tic` every time it hands
-;;  control to PERCEPT-MANAGER, which tells it to move on to the next frame.
-;;
-;;  Contains: module definition, tic template, debug globals, rule succesiune,
-;;            the initial fact (secventa PERCEPT-MANAGER AGENT).
-;;
-;;======================================================================
+;; MODULE MAIN: scheduler. Alternates PERCEPT-MANAGER and AGENT, asserting a `tic` for each new frame.
 
-;
-;----------Modul: MAIN-------------
-;
+; Module MAIN
 (defmodule MAIN
     ;CLIPS 6.4 (export deftemplate initial-fact)
     (export deftemplate tic)
@@ -26,12 +13,10 @@
 (defglobal ?*ag-tic-in-debug* = FALSE)
 ; (defglobal ?*ag-tic-in-debug* = TRUE)
 
-
 ; safety budget only: the run stops by itself when no t<N>.clp file exists
 (defglobal ?*totalNrRules* = 100000)
 
-
-;;---------------------------- rule ----------------------------
+; Rule
 
 (defrule MAIN::succesiune "change current module in sequence"
   ?lista <- (secventa ?urm $?rest)
@@ -46,7 +31,7 @@
   (focus ?urm)
 )
 
-;;---------------------------- initial facts ----------------------------
+; Initial facts
 
 (deffacts MAIN::succesiune-module
    (secventa PERCEPT-MANAGER AGENT)

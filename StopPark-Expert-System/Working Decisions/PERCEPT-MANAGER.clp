@@ -1,27 +1,13 @@
-;;======================================================================
-;;
-;;  MODULE PERCEPT-MANAGER
-;;
-;;  Simulates the sensors. For every cycle it deletes the previous frame,
-;;  advances the clock (timp) and loads the next frame file
-;;  percepts/sceneN/t<timp>.clp. It halts the run when that file does not exist.
-;;
-;;  Contains: module definition, scenario folder (?*perceptsDir*), templates
-;;            timp and sensor_fact, rules delete-previous-frame-facts and advance-time-percepts,
-;;            the initial fact (timp (valoare 0)).
-;;
-;;======================================================================
+;; MODULE PERCEPT-MANAGER: simulates the sensors. Deletes the previous frame, advances `timp`,
+;; loads percepts/sceneN/t<timp>.clp and halts when that file does not exist.
 
-;
-;----------Modul: PERCEPT-MANAGER-----------
-;
+; Module PERCEPT-MANAGER
 (defmodule PERCEPT-MANAGER
  ;CLIPS 6.4 (import MAIN deftemplate initial-fact)
  (import MAIN deftemplate tic)
  (export deftemplate timp)
  (export deftemplate sensor_fact)
 )
-
 
 (defglobal ?*sim-in-debug* = FALSE)
 ; (defglobal ?*sim-in-debug* = TRUE)
@@ -30,7 +16,6 @@
 ; scenario: edit here, or use ./run.sh N
 (defglobal ?*perceptsDir* = "./percepts/scene1/")
 
-
 (deftemplate PERCEPT-MANAGER::timp (slot valoare))
 
 (deftemplate PERCEPT-MANAGER::sensor_fact
@@ -38,12 +23,9 @@
     (slot value)
     (slot object))
 
+; Rules
 
-;;---------------------------- rules ----------------------------
-
-;
-;-------Delete prior percepts ------------
-;
+; Delete prior percepts
 (defrule PERCEPT-MANAGER::delete-previous-frame-facts
     (tic) ; to avoid deleting newly added percepts
     ?fp <- (sensor_fact (property ?pn) (value ?pv))
@@ -52,12 +34,10 @@
     (retract ?fp)
 )
 
-;
-;-------Trecere la ciclul de timp urmator si adaugarea la WM a perceptii din acest ciclu------------
-;
+; Advance to the next time cycle and load this cycle's percepts
 (defrule PERCEPT-MANAGER::advance-time-percepts
-    (declare (salience -95)) ; executata dupa stergerea perceptiilor anterioare
-    ?tc <- (tic) ; pentru a nu intra in bucla infinita
+    (declare (salience -95)) ; runs after the previous percepts are deleted
+    ?tc <- (tic) ; avoids an infinite loop
     ?tp <- (timp (valoare ?t))
 =>
     (if (eq ?*sim-in-debug* TRUE) then (printout t "<D>PERCEPT-MANAGER: advance-time-percepts (+ stergere tic)" crlf))
@@ -65,7 +45,7 @@
     (printout t "   PERCEPT-MANAGER: timp = " ?nt crlf)
     (retract ?tp)
     (assert (timp (valoare ?nt)))
-    (retract ?tc) ; pentru a nu intra in bucla infinita
+    (retract ?tc) ; avoids an infinite loop
     ; stop when the scenario has no more frames (no hand-counted rule budget).
     ; Probe the file with open first: in CLIPS 6.4 a failing load-facts prints an error and
     ; returns no usable value, so the run would never halt (it only worked on older/Fuzzy CLIPS).
@@ -79,7 +59,7 @@
 ;    (facts AGENT)
 )
 
-;;---------------------------- initial facts ----------------------------
+; Initial facts
 
 (deffacts PERCEPT-MANAGER::timp
     (timp (valoare 0))
