@@ -19,7 +19,7 @@ facts produced by the car's sensors and answers two questions:
 1. Is **stopping** (oprire) allowed here and now?
 2. Is **parking** (staționare) allowed here and now?
 
-The decision is based on a **simplified** version of the Romanian traffic code (10 rules, §6).
+The decision is based on a **simplified** version of the current Romanian traffic law, HG 1391/2006 art. 142–143 (11 rules, §6).
 
 ### 1.1 Definitions used by the system
 
@@ -104,7 +104,7 @@ Same three-module CLIPS design as the overtaking system **(inherited)**.
 | 96 | `time_start` — `(tstart (time))` | inherited |
 | 93 | `percepts_into_beliefs` — each `ag_percept` → `ag_bel` of type `moment` | inherited |
 | 89 | `initCycle-stop-park` — asserts nothing banned; both maneuvers *allowed* by default | **new** (replaces `initCycle-overtaking`) |
-| 0 | veto rules R1–R10 (§6) — assert `stop-banned` or `park-banned` | **new** |
+| 0 | veto rules R1–R11 (§6) — assert `stop-banned` or `park-banned` | **new** |
 | −10 | `decide-stopping` / `decide-parking` — turn the bans into the two decisions (§3.2) | **new** |
 | −50 | `tell` — print one line per maneuver in `(ASK …)` | adapted |
 | −85 | `hk-eliminate-momentan-current-bel` | inherited |
@@ -161,7 +161,7 @@ Assumptions:
 * Distances and visibility are in **centimetres**; speed in **km/h**.
 * If the rangefinder reports its maximum distance, there is nothing nearby.
 * Detected **free space** on the right is automatically large enough for the car (≥ 3.5 m long, as in the original).
-* Buffers signal entry into a tunnel or under a bridge.
+* Buffers signal entry onto a bridge, a viaduct or under a bridge.
 * `percept_pobj` can be any object name (`elem1`, `elem2`, …).
 
 ## 5. Fact syntax
@@ -197,7 +197,7 @@ Dominant change versus the overtaking system: fewer vehicle facts, more road-ele
 | `pname` | `pval` |
 |---|---|
 | `rel_dist` | number (cm); `0` = the car is on/at the element |
-| `rel_pos` | `front`, `back`, `left`, `right`, `right_front`. Elements with `back` are already passed and do **not** trigger rules. |
+| `rel_pos` | `front`, `back`, `left`, `right`, `right_front`. Elements with `back` are already passed; the law bans stopping before **and after** intersections, crossings and stations, so they still trigger R1–R4 while closer than the threshold. |
 | `has_type` | `intersection`\*, `crosswalk`, `railway_level_crossing`, `tram_station`, `tram_station_without_shelter`, `bus_station` |
 
 \* Unlike the overtaking system, intersections are modelled as a plain `road_elem` of type `intersection`; the
@@ -208,7 +208,7 @@ Dominant change versus the overtaking system: fewer vehicle facts, more road-ele
 | `pname` | `pval` |
 |---|---|
 | `has_visibility` | number (cm) |
-| `has_type` | `curve`, `slope`, `fog`, `bridge`, `under_bridge`, `tunnel` |
+| `has_type` | `curve`, `slope`, `fog`, `bridge`, `under_bridge`, `viaduct` |
 
 *Use `road_nature` exactly — the hyphenated `road-nature` in the old overtaking data must not be copied.*
 
@@ -226,37 +226,40 @@ Dominant change versus the overtaking system: fewer vehicle facts, more road-ele
 Rule of thumb for modelling a frame: *to forbid something, a sensor must report it; the absence of
 `free_space` on the right is itself a reportable condition (R10).*
 
-## 6. Rule base (simplified Romanian code) — 10 rules
+## 6. Rule base (simplified Romanian law) — 11 rules
 
 All rules live in `AGENT` (`Working Decisions/AGENT.clp`). Each fires when its pattern matches in the current frame and
-asserts a ban belief (§3.2). Distances use the sensor's centimetres. Thresholds are **modelling assumptions**
-taken from the code in simplified form and should be checked against the current text of OUG 195/2002
-(stopping and parking section) before submission.
+asserts a ban belief (§3.2). Distances use the sensor's centimetres. Thresholds come from the current law.
+Legal source: HG 1391/2006 (regulation for OUG 195/2002), art. 142 (stopping banned) and art. 143 (parking banned),
+consolidated text of 19.07.2024: https://legislatie.just.ro/Public/DetaliiDocument/285008 ; OUG 195/2002 art. 63
+(definitions, 5 minutes, stand at the edge), consolidated text of 06.11.2026:
+https://legislatie.just.ro/Public/DetaliiDocument/315458 . Every place where stopping is banned bans parking too (art. 143 a).
 
 | # | Rule name | Situation | Condition on beliefs | Stopping | Parking |
 |---|---|---|---|---|---|
-| R1 | `intersectie` | Intersection | `road_elem` type `intersection`, `rel_pos front`, `rel_dist` < 2500 (25 m) | ✗ | ✗ |
-| R2 | `trecere_pietoni` | Pedestrian crossing | `road_elem` type `crosswalk`, `rel_pos front`, `rel_dist` < 2500 | ✗ | ✗ |
-| R3 | `trecere_cale_ferata` | Railway level crossing | `road_elem` type `railway_level_crossing`, `rel_pos front`, `rel_dist` < 5000 (50 m) | ✗ | ✗ |
-| R4 | `statie_transport_public` | Tram / bus station | `road_elem` type `tram_station`, `tram_station_without_shelter` or `bus_station`, `rel_pos` ∈ {front, right_front}, `rel_dist` < 2500 | ✗ | ✗ |
-| R5 | `linii_tramvai` | Tram tracks on the carriageway | `road_attribute` type `tram_tracks` | ✗ | ✗ |
-| R6 | `pasaj_pod_tunel` | Bridge, underpass, tunnel | `road_nature` type ∈ {`bridge`, `under_bridge`, `tunnel`} | ✗ | ✗ |
-| R7 | `vizibilitate_redusa` | Reduced visibility | `road_nature` type ∈ {`curve`, `slope`}, `has_visibility` < 5000 | ✗ | ✗ |
-| R8 | `semn_oprire_interzisa` | "No stopping" sign | `road_attribute` type `no_stopping_sign` | ✗ | ✗ |
-| R9 | `semn_stationare_interzisa` | "No parking" sign | `road_attribute` type `no_parking_sign` | ✓ | ✗ |
-| R10 | `fara_loc_pe_dreapta` | No room at the kerb | the frame contains **no** `road_attribute` `free_space` with `rel_pos right` | ✗ | ✗ |
+| R1 | `intersectie` | Intersection (art. 142 f) | `road_elem` type `intersection`, `rel_pos` ∈ {front, back}, `rel_dist` < 2500 (25 m) | ✗ | ✗ |
+| R2 | `trecere_pietoni` | Pedestrian crossing (art. 142 e) | `road_elem` type `crosswalk`, `rel_pos` ∈ {front, back}, `rel_dist` < 2500 | ✗ | ✗ |
+| R3 | `trecere_cale_ferata` | Railway level crossing (art. 142 b) | `road_elem` type `railway_level_crossing`, `rel_pos` ∈ {front, back}, `rel_dist` < 5000 (50 m) | ✗ | ✗ |
+| R4 | `statie_transport_public` | Tram / bus station (art. 142 g) | `road_elem` type `tram_station`, `tram_station_without_shelter` or `bus_station`, `rel_pos` ∈ {front, right_front, back}, `rel_dist` < 2500 | ✗ | ✗ |
+| R5 | `linii_tramvai` | Tram tracks on the carriageway (art. 142 l) | `road_attribute` type `tram_tracks` | ✗ | ✗ |
+| R6 | `pod_pasaj_viaduct` | Bridge, under a bridge / overpass, viaduct (art. 142 c) | `road_nature` type ∈ {`bridge`, `under_bridge`, `viaduct`} | ✗ | ✗ |
+| R7 | `vizibilitate_redusa` | Visibility under 50 m (art. 142 d) | any `road_nature` (curve, slope, fog, …) with `has_visibility` < 5000 | ✗ | ✗ |
+| R8 | `semn_oprire_interzisa` | "No stopping" sign (art. 142 a) | `road_attribute` type `no_stopping_sign` | ✗ | ✗ |
+| R9 | `semn_stationare_interzisa` | "No parking" sign (art. 143 b) | `road_attribute` type `no_parking_sign` | ✓ | ✗ |
+| R10 | `fara_loc_pe_dreapta` | No room at the kerb (OUG art. 63 (5)) | the frame contains **no** `road_attribute` `free_space` with `rel_pos right` | ✗ | ✗ |
+| R11 | `panta` | Slope (art. 143 e) | `road_nature` type `slope`, any visibility | ✓ | ✗ |
 
-✗ = banned (assert `stop-banned` for ✗/✗ rows, `park-banned` for R9), ✓ = unaffected.
+✗ = banned (assert `stop-banned` for ✗/✗ rows, `park-banned` for R9 and R11), ✓ = unaffected.
 Default (§3.1): both maneuvers allowed when no rule fires.
 
 Notes on the design choices:
 
-* **Fog** is *not* in R7: stopping in fog is allowed by this simplified model; fog is kept in the vocabulary
-  because scenario 5 uses it as a "decoy" (see §7).
+* **Fog** bans stopping only through R7, when visibility is under 50 m; scenario 5 has fog above 50 m (no ban)
+  and fog under 50 m (ban). Tunnels are not in art. 142–143, so no rule uses them.
 * R10 mirrors the "negated pattern" used in the overtaking rules (`not … free_space`).
-* Rules R1–R7 depend on the element being **ahead** (`front`); once passed (`back`) the ban lifts.
-* Vehicle-related rules (double parking, driveways, bus lanes) are intentionally left out to keep the code to
-  10 rules; they are listed in §12 as possible extensions.
+* Rules R1–R4 ban **before and after** the element (`front` or `back`) while it is closer than the threshold.
+* Other cases of art. 142–143 (roundabouts, no-overtaking sections, double parking, driveways, reserved lanes,
+  roads narrower than 6 m, …) are intentionally left out to keep the code to 11 rules; see §12.
 
 ## 7. Scenarios and expected results
 
@@ -267,13 +270,13 @@ frame and the car drives at 30–50 km/h. A segment lists the frames it covers a
 | # | Story | Frames → (S, P), cause |
 |---|---|---|
 | 1 | **Residential street.** Free kerb, then a "no parking" sign, then free again. | 1–6 → Y,Y · 7–12 → **Y,N** (R9) · 13–20 → Y,Y |
-| 2 | **Junction and crossing.** Intersection ahead, passed, then a pedestrian crossing. | 1–4 → Y,Y · 5–9 → **N,N** (R1, intersection < 25 m) · 10–12 → Y,Y · 13–17 → **N,N** (R2, crosswalk < 25 m) · 18–20 → Y,Y |
+| 2 | **Junction and crossing.** Intersection ahead, passed, then a pedestrian crossing. | 1–4 → Y,Y · 5–11 → **N,N** (R1, intersection < 25 m ahead or behind) · 12 → Y,Y · 13–19 → **N,N** (R2, crosswalk < 25 m ahead or behind) · 20 → Y,Y |
 | 3 | **Public transport.** Tram station ahead, then tram tracks, then a bus station. | 1–5 → Y,Y · 6–11 → **N,N** (R4, tram station) · 12–14 → **N,N** (R5, tracks) · 15–17 → Y,Y · 18–20 → **N,N** (R4, bus station) |
-| 4 | **Level crossing and bridge.** Railway crossing, then a bridge. | 1–3 → Y,Y · 4–9 → **N,N** (R3, crossing < 50 m) · 10–12 → Y,Y · 13–17 → **N,N** (R6, bridge) · 18–20 → Y,Y |
-| 5 | **Mountain road.** Curve with low visibility, a fog patch, a slope, then a tunnel. | 1–4 → Y,Y · 5–9 → **N,N** (R7, curve, visibility 3000) · 10–12 → Y,Y (fog patch, visibility 2000, **no rule** — decoy) · 13–15 → Y,Y · 16–17 → **N,N** (R7, slope, visibility 2000) · 18–20 → **N,N** (R6, tunnel) |
+| 4 | **Level crossing and bridge.** Slope, railway crossing, then a bridge. | 1–3 → **Y,N** (R11, slope) · 4–11 → **N,N** (R3, crossing < 50 m ahead or behind) · 12 → Y,Y · 13–17 → **N,N** (R6, bridge) · 18–20 → Y,Y |
+| 5 | **Mountain road.** Curve with low visibility, fog, a slope, then a viaduct. | 1–4 → Y,Y · 5–9 → **N,N** (R7, curve, visibility 3000) · 10–11 → Y,Y (light fog, visibility 7000, **no rule** — decoy) · 12 → **N,N** (R7, thick fog, visibility 3000) · 13–15 → **Y,N** (R11, slope) · 16–17 → **N,N** (R7 + R11, slope, visibility 2000) · 18–20 → **N,N** (R6, viaduct) |
 | 6 | **Busy kerb.** Parked cars fill the kerb (no free space), then a free kerb with a "no stopping" sign, then free, then a "no parking" sign. | 1–4 → Y,Y · 5–9 → **N,N** (R10, no `free_space right`) · 10–13 → **N,N** (R8, free space present) · 14–16 → Y,Y · 17–20 → **Y,N** (R9) |
 
-Coverage: every rule R1–R10 is the cause of at least one segment (R9 twice).
+Coverage: every rule R1–R11 is the cause of at least one segment (R9 twice).
 
 Acceptance: running a scenario prints, per frame, the two lines `AGENT stopping-maneuver …` and
 `AGENT parking-maneuver …`, and both values equal the table. The textual description + the per-frame expected
@@ -320,7 +323,7 @@ StopPark-Expert-System/                   new system (to be created)
   go, run.sh                              entry points
   Working Decisions/MAIN.clp              module MAIN
   Working Decisions/PERCEPT-MANAGER.clp   module PERCEPT-MANAGER (halts when the next frame is missing)
-  Working Decisions/AGENT.clp             module AGENT: R1–R10 + decision rules + ASK facts (new)
+  Working Decisions/AGENT.clp             module AGENT: R1–R11 + decision rules + ASK facts (new)
   percepts/scene1..6/t1..t20.clp          frames (new)
   scenes/scenariul 1..6                   scenario text + expected result per frame (new)
   docs: documentation (PDF) + timing spreadsheet
@@ -339,7 +342,7 @@ Details in [docs/spec-overtaking-reference.md](docs/spec-overtaking-reference.md
 | Expected results only in prose, compared by eye. | Keep one expected `(S,P)` pair per frame in `scenes/` so a diff can check them. |
 | 10 frames per scenario. | 20 frames (course requirement). |
 
-## 12. Possible extensions (out of scope for the 10 rules)
+## 12. Possible extensions (out of scope for the 11 rules)
 
 * Vehicle-based rules: double parking, stopping in front of a driveway/gate, bus-only lane.
 * Fire hydrant, taxi stand, disabled-person bay.
@@ -350,7 +353,7 @@ Details in [docs/spec-overtaking-reference.md](docs/spec-overtaking-reference.md
 ## 13. Contributions
 
 To be filled in per the notes (rule *x* by student *k*, scenario *y* by student *l*). Suggested split for a
-two-person team: scenarios 1–3 and rules R1–R5 for the first student, scenarios 4–6 and rules R6–R10 for the
+two-person team: scenarios 1–3 and rules R1–R5 for the first student, scenarios 4–6 and rules R6–R11 for the
 second; documentation sections written by whoever wrote the corresponding part, measurements shared.
 
 ## 14. Deliverables
@@ -358,15 +361,16 @@ second; documentation sections written by whoever wrote the corresponding part, 
 | Deliverable | Status |
 |---|---|
 | Scenarios and facts | to do (6 × 20 frames; §7 gives the design) |
-| Rules | to do (R1–R10 + decision rules; §6) |
+| Rules | to do (R1–R11 + decision rules; §6) |
 | Documentation (PDF, Moodle, `nume_prenume`) | to do; based on this spec |
 | Deadline | before the summer holiday |
 
 ## References
 
 1. *OUG 195/2002 privind circulația pe drumurile publice (Codul rutier)* and its application regulation — the
-   sections on stopping and parking (oprirea și staționarea). Used for rules R1–R10. **To be verified and cited
-   with exact articles in the final documentation.**
+   sections on stopping and parking (oprirea și staționarea): HG 1391/2006 art. 142–143 (consolidated 19.07.2024,
+   https://legislatie.just.ro/Public/DetaliiDocument/285008) and OUG 195/2002 art. 63 (consolidated 06.11.2026,
+   https://legislatie.just.ro/Public/DetaliiDocument/315458). Used for rules R1–R11.
 2. Overtaking Expert System (reference implementation in `Overtaking-Expert-System/`) — architecture, fact
    syntax, timing method.
 3. CLIPS 6.x reference manual (modules, salience, `load-facts`, `time`).

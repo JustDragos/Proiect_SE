@@ -61,5 +61,5 @@
 (ag_percept
 	(percept_pobj elem2)
 	(percept_pname has_visibility)
-	(percept_pval 2000)
+	(percept_pval 7000)
 )

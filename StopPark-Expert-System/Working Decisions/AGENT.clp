@@ -3,16 +3,16 @@
 ;;  MODULE AGENT  (the driver agent)
 ;;
 ;;  Decides, for every frame, whether STOPPING (oprire) and PARKING (stationare)
-;;  are allowed. Both are allowed by default; veto rules R1-R10 only add a ban
+;;  are allowed. Both are allowed by default; veto rules R1-R11 only add a ban
 ;;  belief (stop-banned = both prohibited, park-banned = parking only) and the
 ;;  decision rules turn the bans into the two answers.
 ;;
 ;;  Order of one frame (salience): 96 start timer | 93 percepts -> beliefs |
-;;    89 start cycle | 0 veto rules R1-R10 | -10 decisions | -50 print decisions |
+;;    89 start cycle | 0 veto rules R1-R11 | -10 decisions | -50 print decisions |
 ;;    -85 delete beliefs | -92 print decision time
 ;;
 ;;  Contains: module definition, debug globals, ag_bel template, frame start rules,
-;;            rules R1-R10, decision rules, print/cleanup/timer rules, ASK facts.
+;;            rules R1-R11, decision rules, print/cleanup/timer rules, ASK facts.
 ;;
 ;;======================================================================
 
@@ -83,55 +83,55 @@
 
 ;;---------------------------- veto rules ----------------------------
 
-; R1 - intersection ahead, closer than 25 m
+; R1 - intersection closer than 25 m, before or after it (HG 1391/2006 art. 142 f)
 (defrule AGENT::R1-intersectie
     (timp (valoare ?t))
     (ag_bel (bel_type moment) (bel_pobj ?obj) (bel_pname isa) (bel_pval road_elem))
     (ag_bel (bel_type moment) (bel_pobj ?obj) (bel_pname has_type) (bel_pval intersection))
-    (ag_bel (bel_type moment) (bel_pobj ?obj) (bel_pname rel_pos) (bel_pval front))
+    (ag_bel (bel_type moment) (bel_pobj ?obj) (bel_pname rel_pos) (bel_pval front|back))
     (ag_bel (bel_type moment) (bel_pobj ?obj) (bel_pname rel_dist) (bel_pval ?d&:(numberp ?d)&:(< ?d 2500)))
 =>
     (debug-ban R1-intersectie stop-banned ?obj)
     (assert (ag_bel (bel_type moment) (bel_pname stop-banned) (bel_pval yes) (bel_pobj ?obj)))
 )
 
-; R2 - pedestrian crossing ahead, closer than 25 m
+; R2 - pedestrian crossing closer than 25 m, before or after it (art. 142 e)
 (defrule AGENT::R2-trecere_pietoni
     (timp (valoare ?t))
     (ag_bel (bel_type moment) (bel_pobj ?obj) (bel_pname isa) (bel_pval road_elem))
     (ag_bel (bel_type moment) (bel_pobj ?obj) (bel_pname has_type) (bel_pval crosswalk))
-    (ag_bel (bel_type moment) (bel_pobj ?obj) (bel_pname rel_pos) (bel_pval front))
+    (ag_bel (bel_type moment) (bel_pobj ?obj) (bel_pname rel_pos) (bel_pval front|back))
     (ag_bel (bel_type moment) (bel_pobj ?obj) (bel_pname rel_dist) (bel_pval ?d&:(numberp ?d)&:(< ?d 2500)))
 =>
     (debug-ban R2-trecere_pietoni stop-banned ?obj)
     (assert (ag_bel (bel_type moment) (bel_pname stop-banned) (bel_pval yes) (bel_pobj ?obj)))
 )
 
-; R3 - railway level crossing ahead, closer than 50 m
+; R3 - railway level crossing closer than 50 m, before or after it (art. 142 b)
 (defrule AGENT::R3-trecere_cale_ferata
     (timp (valoare ?t))
     (ag_bel (bel_type moment) (bel_pobj ?obj) (bel_pname isa) (bel_pval road_elem))
     (ag_bel (bel_type moment) (bel_pobj ?obj) (bel_pname has_type) (bel_pval railway_level_crossing))
-    (ag_bel (bel_type moment) (bel_pobj ?obj) (bel_pname rel_pos) (bel_pval front))
+    (ag_bel (bel_type moment) (bel_pobj ?obj) (bel_pname rel_pos) (bel_pval front|back))
     (ag_bel (bel_type moment) (bel_pobj ?obj) (bel_pname rel_dist) (bel_pval ?d&:(numberp ?d)&:(< ?d 5000)))
 =>
     (debug-ban R3-trecere_cale_ferata stop-banned ?obj)
     (assert (ag_bel (bel_type moment) (bel_pname stop-banned) (bel_pval yes) (bel_pobj ?obj)))
 )
 
-; R4 - tram or bus station ahead, closer than 25 m
+; R4 - tram or bus station closer than 25 m, before or after it (art. 142 g)
 (defrule AGENT::R4-statie_transport_public
     (timp (valoare ?t))
     (ag_bel (bel_type moment) (bel_pobj ?obj) (bel_pname isa) (bel_pval road_elem))
     (ag_bel (bel_type moment) (bel_pobj ?obj) (bel_pname has_type) (bel_pval tram_station|tram_station_without_shelter|bus_station))
-    (ag_bel (bel_type moment) (bel_pobj ?obj) (bel_pname rel_pos) (bel_pval front|right_front))
+    (ag_bel (bel_type moment) (bel_pobj ?obj) (bel_pname rel_pos) (bel_pval front|right_front|back))
     (ag_bel (bel_type moment) (bel_pobj ?obj) (bel_pname rel_dist) (bel_pval ?d&:(numberp ?d)&:(< ?d 2500)))
 =>
     (debug-ban R4-statie_transport_public stop-banned ?obj)
     (assert (ag_bel (bel_type moment) (bel_pname stop-banned) (bel_pval yes) (bel_pobj ?obj)))
 )
 
-; R5 - tram tracks on the carriageway
+; R5 - tram tracks on the carriageway: a stopped car would block the tram (art. 142 l)
 (defrule AGENT::R5-linii_tramvai
     (timp (valoare ?t))
     (ag_bel (bel_type moment) (bel_pobj ?obj) (bel_pname isa) (bel_pval road_attribute))
@@ -141,28 +141,27 @@
     (assert (ag_bel (bel_type moment) (bel_pname stop-banned) (bel_pval yes) (bel_pobj ?obj)))
 )
 
-; R6 - on a bridge, under a bridge or in a tunnel
-(defrule AGENT::R6-pasaj_pod_tunel
+; R6 - on a bridge, under a bridge / overpass, or on a viaduct (art. 142 c)
+(defrule AGENT::R6-pod_pasaj_viaduct
     (timp (valoare ?t))
     (ag_bel (bel_type moment) (bel_pobj ?obj) (bel_pname isa) (bel_pval road_nature))
-    (ag_bel (bel_type moment) (bel_pobj ?obj) (bel_pname has_type) (bel_pval bridge|under_bridge|tunnel))
+    (ag_bel (bel_type moment) (bel_pobj ?obj) (bel_pname has_type) (bel_pval bridge|under_bridge|viaduct))
 =>
-    (debug-ban R6-pasaj_pod_tunel stop-banned ?obj)
+    (debug-ban R6-pod_pasaj_viaduct stop-banned ?obj)
     (assert (ag_bel (bel_type moment) (bel_pname stop-banned) (bel_pval yes) (bel_pobj ?obj)))
 )
 
-; R7 - curve or slope with visibility under 50 m (fog alone does not ban)
+; R7 - visibility under 50 m, whatever the cause: curve, slope, fog (art. 142 d)
 (defrule AGENT::R7-vizibilitate_redusa
     (timp (valoare ?t))
     (ag_bel (bel_type moment) (bel_pobj ?obj) (bel_pname isa) (bel_pval road_nature))
-    (ag_bel (bel_type moment) (bel_pobj ?obj) (bel_pname has_type) (bel_pval curve|slope))
     (ag_bel (bel_type moment) (bel_pobj ?obj) (bel_pname has_visibility) (bel_pval ?v&:(numberp ?v)&:(< ?v 5000)))
 =>
     (debug-ban R7-vizibilitate_redusa stop-banned ?obj)
     (assert (ag_bel (bel_type moment) (bel_pname stop-banned) (bel_pval yes) (bel_pobj ?obj)))
 )
 
-; R8 - "no stopping" sign
+; R8 - "no stopping" sign (art. 142 a)
 (defrule AGENT::R8-semn_oprire_interzisa
     (timp (valoare ?t))
     (ag_bel (bel_type moment) (bel_pobj ?obj) (bel_pname isa) (bel_pval road_attribute))
@@ -172,7 +171,7 @@
     (assert (ag_bel (bel_type moment) (bel_pname stop-banned) (bel_pval yes) (bel_pobj ?obj)))
 )
 
-; R9 - "no parking" sign: parking only
+; R9 - "no parking" sign: parking only (art. 143 b)
 (defrule AGENT::R9-semn_stationare_interzisa
     (timp (valoare ?t))
     (ag_bel (bel_type moment) (bel_pobj ?obj) (bel_pname isa) (bel_pval road_attribute))
@@ -182,7 +181,7 @@
     (assert (ag_bel (bel_type moment) (bel_pname park-banned) (bel_pval yes) (bel_pobj ?obj)))
 )
 
-; R10 - no free space at the right kerb
+; R10 - no free space at the right kerb: the car must stop at the edge, parallel to it (OUG 195/2002 art. 63 (5))
 (defrule AGENT::R10-fara_loc_pe_dreapta
     (timp (valoare ?t))
     (decision-pending stopping)   ; only while the frame is being decided, not after cleanup
@@ -191,6 +190,16 @@
 =>
     (debug-ban R10-fara_loc_pe_dreapta stop-banned kerb)
     (assert (ag_bel (bel_type moment) (bel_pname stop-banned) (bel_pval yes) (bel_pobj kerb)))
+)
+
+; R11 - on a slope: parking only, whatever the visibility (art. 143 e)
+(defrule AGENT::R11-panta
+    (timp (valoare ?t))
+    (ag_bel (bel_type moment) (bel_pobj ?obj) (bel_pname isa) (bel_pval road_nature))
+    (ag_bel (bel_type moment) (bel_pobj ?obj) (bel_pname has_type) (bel_pval slope))
+=>
+    (debug-ban R11-panta park-banned ?obj)
+    (assert (ag_bel (bel_type moment) (bel_pname park-banned) (bel_pval yes) (bel_pobj ?obj)))
 )
 
 ;;--------------------------- decision rules ---------------------------

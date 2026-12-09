@@ -1,4 +1,4 @@
-scenariul 5: Drum de munte: curba, ceata, panta, tunel
+scenariul 5: Drum de munte: curba, ceata, panta, viaduct
 Fiecare cadru are doua parti:
   senzori   = ce detecteaza senzorii. Sunt INTRAREA agentului (faptele din percepts/sceneN/tK.clp).
   rezultat  = raspunsul corect ASTEPTAT: permisa / interzisa. Agentul NU citeste acest fisier;
@@ -62,38 +62,38 @@ cadrul 10:
     senzori:
         viteza 30 km/h
         loc liber la bordura din dreapta
-        ceata, vizibilitate 20 m (momeala: ceata singura nu interzice)
+        ceata usoara, vizibilitate 70 m (peste 50 m, nu interzice)
     rezultat: oprire=permisa, stationare=permisa   (rezultat asteptat)
 cadrul 11:
     senzori:
         viteza 30 km/h
         loc liber la bordura din dreapta
-        ceata, vizibilitate 20 m (momeala: ceata singura nu interzice)
+        ceata usoara, vizibilitate 70 m (peste 50 m, nu interzice)
     rezultat: oprire=permisa, stationare=permisa   (rezultat asteptat)
 cadrul 12:
     senzori:
         viteza 30 km/h
         loc liber la bordura din dreapta
-        ceata, vizibilitate 20 m (momeala: ceata singura nu interzice)
-    rezultat: oprire=permisa, stationare=permisa   (rezultat asteptat)
+        ceata deasa, vizibilitate 30 m (sub 50 m)
+    rezultat: oprire=interzisa, stationare=interzisa   (rezultat asteptat)
 cadrul 13:
     senzori:
         viteza 35 km/h
         loc liber la bordura din dreapta
-        panta, vizibilitate 70 m (buna)
-    rezultat: oprire=permisa, stationare=permisa   (rezultat asteptat)
+        panta, vizibilitate 70 m (buna, dar stationarea in panta e interzisa)
+    rezultat: oprire=permisa, stationare=interzisa   (rezultat asteptat)
 cadrul 14:
     senzori:
         viteza 40 km/h
         loc liber la bordura din dreapta
-        panta, vizibilitate 70 m (buna)
-    rezultat: oprire=permisa, stationare=permisa   (rezultat asteptat)
+        panta, vizibilitate 70 m (buna, dar stationarea in panta e interzisa)
+    rezultat: oprire=permisa, stationare=interzisa   (rezultat asteptat)
 cadrul 15:
     senzori:
         viteza 38 km/h
         loc liber la bordura din dreapta
-        panta, vizibilitate 70 m (buna)
-    rezultat: oprire=permisa, stationare=permisa   (rezultat asteptat)
+        panta, vizibilitate 70 m (buna, dar stationarea in panta e interzisa)
+    rezultat: oprire=permisa, stationare=interzisa   (rezultat asteptat)
 cadrul 16:
     senzori:
         viteza 34 km/h
@@ -110,17 +110,17 @@ cadrul 18:
     senzori:
         viteza 35 km/h
         loc liber la bordura din dreapta
-        in tunel
+        pe viaduct
     rezultat: oprire=interzisa, stationare=interzisa   (rezultat asteptat)
 cadrul 19:
     senzori:
         viteza 40 km/h
         loc liber la bordura din dreapta
-        in tunel
+        pe viaduct
     rezultat: oprire=interzisa, stationare=interzisa   (rezultat asteptat)
 cadrul 20:
     senzori:
         viteza 40 km/h
         loc liber la bordura din dreapta
-        in tunel
+        pe viaduct
     rezultat: oprire=interzisa, stationare=interzisa   (rezultat asteptat)

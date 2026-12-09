@@ -66,14 +66,14 @@ cadrul 10:
         viteza 36 km/h
         loc liber la bordura din dreapta
         intersectie la 1.5 m (back, depasit(a), in spate)
-    rezultat: oprire=permisa, stationare=permisa   (rezultat asteptat)
+    rezultat: oprire=interzisa, stationare=interzisa   (rezultat asteptat)
 cadrul 11:
     senzori:
         viteza 40 km/h
         loc liber la bordura din dreapta
         intersectie la 3.0 m (back, depasit(a), in spate)
         trecere de pietoni la 30.0 m (front, departe)
-    rezultat: oprire=permisa, stationare=permisa   (rezultat asteptat)
+    rezultat: oprire=interzisa, stationare=interzisa   (rezultat asteptat)
 cadrul 12:
     senzori:
         viteza 42 km/h
@@ -115,13 +115,13 @@ cadrul 18:
         viteza 38 km/h
         loc liber la bordura din dreapta
         trecere de pietoni la 1.5 m (back, depasit(a), in spate)
-    rezultat: oprire=permisa, stationare=permisa   (rezultat asteptat)
+    rezultat: oprire=interzisa, stationare=interzisa   (rezultat asteptat)
 cadrul 19:
     senzori:
         viteza 42 km/h
         loc liber la bordura din dreapta
         trecere de pietoni la 3.0 m (back, depasit(a), in spate)
-    rezultat: oprire=permisa, stationare=permisa   (rezultat asteptat)
+    rezultat: oprire=interzisa, stationare=interzisa   (rezultat asteptat)
 cadrul 20:
     senzori:
         viteza 45 km/h

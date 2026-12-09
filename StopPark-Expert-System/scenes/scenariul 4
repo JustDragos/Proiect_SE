@@ -9,22 +9,22 @@ cadrul 1:
         viteza 50 km/h
         loc liber la bordura din dreapta
         trecere la nivel cu calea ferata la 58.0 m (front, departe)
-        panta usoara, vizibilitate 80 m (buna)
-    rezultat: oprire=permisa, stationare=permisa   (rezultat asteptat)
+        panta usoara, vizibilitate 80 m (buna, dar stationarea in panta e interzisa)
+    rezultat: oprire=permisa, stationare=interzisa   (rezultat asteptat)
 cadrul 2:
     senzori:
         viteza 48 km/h
         loc liber la bordura din dreapta
         trecere la nivel cu calea ferata la 55.0 m (front, departe)
-        panta usoara, vizibilitate 80 m (buna)
-    rezultat: oprire=permisa, stationare=permisa   (rezultat asteptat)
+        panta usoara, vizibilitate 80 m (buna, dar stationarea in panta e interzisa)
+    rezultat: oprire=permisa, stationare=interzisa   (rezultat asteptat)
 cadrul 3:
     senzori:
         viteza 45 km/h
         loc liber la bordura din dreapta
         trecere la nivel cu calea ferata la 52.0 m (front, departe)
-        panta usoara, vizibilitate 80 m (buna)
-    rezultat: oprire=permisa, stationare=permisa   (rezultat asteptat)
+        panta usoara, vizibilitate 80 m (buna, dar stationarea in panta e interzisa)
+    rezultat: oprire=permisa, stationare=interzisa   (rezultat asteptat)
 cadrul 4:
     senzori:
         viteza 40 km/h
@@ -67,14 +67,14 @@ cadrul 10:
         loc liber la bordura din dreapta
         trecere la nivel cu calea ferata la 1.5 m (back, depasit(a), in spate)
         autobuz in spate, la 20 m
-    rezultat: oprire=permisa, stationare=permisa   (rezultat asteptat)
+    rezultat: oprire=interzisa, stationare=interzisa   (rezultat asteptat)
 cadrul 11:
     senzori:
         viteza 40 km/h
         loc liber la bordura din dreapta
         trecere la nivel cu calea ferata la 3.0 m (back, depasit(a), in spate)
         autobuz in spate, la 20 m
-    rezultat: oprire=permisa, stationare=permisa   (rezultat asteptat)
+    rezultat: oprire=interzisa, stationare=interzisa   (rezultat asteptat)
 cadrul 12:
     senzori:
         viteza 44 km/h

@@ -11,7 +11,8 @@ answers two questions:
 * Is **stopping** (oprire, ≤ 5 min, driver stays at the car) allowed?
 * Is **parking** (staționare, > 5 min or driver leaves) allowed?
 
-Both are allowed by default. Ten veto rules (simplified Romanian traffic code) can forbid them.
+Both are allowed by default. Eleven veto rules (simplified current Romanian traffic law, HG 1391/2006
+art. 142–143) can forbid them.
 Each place where stopping is forbidden forbids parking too. A "no parking" sign forbids only parking.
 
 ## 2. Architecture
@@ -31,7 +32,7 @@ Order of the rules in one frame (salience):
 | 96 | `time_start` | start timer |
 | 93 | `percepts_into_beliefs` | each `ag_percept` → `ag_bel` of type `moment` |
 | 89 | `initCycle-stop-park` | asserts `(decision-pending stopping)` and `(decision-pending parking)` |
-| 0 | R1 … R10 | assert `stop-banned` or `park-banned` beliefs |
+| 0 | R1 … R11 | assert `stop-banned` or `park-banned` beliefs |
 | −10 | `decide-*` (4 rules) | turn the bans into the two answers; each uses up its `decision-pending` token |
 | −50 | `tell` | prints `AGENT stopping-maneuver …` and `AGENT parking-maneuver …` |
 | −85 | `hk-eliminate-momentan-current-bel` | deletes the beliefs of the frame |
@@ -58,7 +59,7 @@ Inherited from the overtaking documentation. A frame is extracted every 200 ms.
 | Ultrasonic sensors in the mirrors | free space at the right kerb (`free_space`) | < 1 ms |
 | Stereo camera (front + rear) | visibility depth (`has_visibility`), kerb, markings | 10–30 ms |
 | PPP / RTK positioning | position, cm precision | < 5 ms |
-| Map system | static restrictions from position: stations, crossings, bridges, tunnels | 5 ms + 150 ms |
+| Map system | static restrictions from position: stations, crossings, bridges, viaducts | 5 ms + 150 ms |
 | Gyroscope | slope | < 1 ms |
 | Front camera + deep-learning classifier | signs, stations, tram tracks, crossings | 16 ms + 150 ms |
 | Speed sensor (wheel encoder / CAN bus) | ego speed, km/h, one value per frame | ≈ 10–20 ms (assumption) |
@@ -89,9 +90,9 @@ Then each object has `partof ev`, an `isa` class and properties:
 | `isa` | Properties | Values |
 |---|---|---|
 | `road_elem` | `has_type` | `intersection`, `crosswalk`, `railway_level_crossing`, `tram_station`, `tram_station_without_shelter`, `bus_station` |
-| | `rel_pos` | `front`, `right_front`, `back` (`back` = already passed, never bans) |
+| | `rel_pos` | `front`, `right_front`, `back` (`back` = already passed; still bans while closer than the threshold) |
 | | `rel_dist` | number, cm |
-| `road_nature` | `has_type` | `curve`, `slope`, `fog`, `bridge`, `under_bridge`, `tunnel` |
+| `road_nature` | `has_type` | `curve`, `slope`, `fog`, `bridge`, `under_bridge`, `viaduct` |
 | | `has_visibility` | number, cm |
 | `road_attribute` | `has_type` | `free_space`, `tram_tracks`, `no_stopping_sign`, `no_parking_sign` |
 | | `rel_pos` | `right` for `free_space` |
@@ -103,21 +104,33 @@ The agent copies each percept into a belief with the same three values:
 
 ## 5. Rules
 
-| # | Rule | Fires when | Stop | Park |
-|---|---|---|---|---|
-| R1 | `R1-intersectie` | `intersection` in `front`, `rel_dist` < 2500 | ✗ | ✗ |
-| R2 | `R2-trecere_pietoni` | `crosswalk` in `front`, `rel_dist` < 2500 | ✗ | ✗ |
-| R3 | `R3-trecere_cale_ferata` | `railway_level_crossing` in `front`, `rel_dist` < 5000 | ✗ | ✗ |
-| R4 | `R4-statie_transport_public` | tram/bus station in `front` or `right_front`, `rel_dist` < 2500 | ✗ | ✗ |
-| R5 | `R5-linii_tramvai` | `tram_tracks` present | ✗ | ✗ |
-| R6 | `R6-pasaj_pod_tunel` | `bridge`, `under_bridge` or `tunnel` | ✗ | ✗ |
-| R7 | `R7-vizibilitate_redusa` | `curve` or `slope` with `has_visibility` < 5000 | ✗ | ✗ |
-| R8 | `R8-semn_oprire_interzisa` | `no_stopping_sign` | ✗ | ✗ |
-| R9 | `R9-semn_stationare_interzisa` | `no_parking_sign` | ✓ | ✗ |
-| R10 | `R10-fara_loc_pe_dreapta` | no `free_space` with `rel_pos right` in the frame | ✗ | ✗ |
+| # | Rule | Fires when | Stop | Park | Law |
+|---|---|---|---|---|---|
+| R1 | `R1-intersectie` | `intersection` in `front` or `back`, `rel_dist` < 2500 | ✗ | ✗ | art. 142 f (25 m from the corner) |
+| R2 | `R2-trecere_pietoni` | `crosswalk` in `front` or `back`, `rel_dist` < 2500 | ✗ | ✗ | art. 142 e (25 m before and after) |
+| R3 | `R3-trecere_cale_ferata` | `railway_level_crossing` in `front` or `back`, `rel_dist` < 5000 | ✗ | ✗ | art. 142 b (50 m before and after) |
+| R4 | `R4-statie_transport_public` | tram/bus station in `front`, `right_front` or `back`, `rel_dist` < 2500 | ✗ | ✗ | art. 142 g (25 m before and after) |
+| R5 | `R5-linii_tramvai` | `tram_tracks` present | ✗ | ✗ | art. 142 l (would block the tram) |
+| R6 | `R6-pod_pasaj_viaduct` | `bridge`, `under_bridge` or `viaduct` | ✗ | ✗ | art. 142 c |
+| R7 | `R7-vizibilitate_redusa` | any `road_nature` (curve, slope, fog, …) with `has_visibility` < 5000 | ✗ | ✗ | art. 142 d |
+| R8 | `R8-semn_oprire_interzisa` | `no_stopping_sign` | ✗ | ✗ | art. 142 a |
+| R9 | `R9-semn_stationare_interzisa` | `no_parking_sign` | ✓ | ✗ | art. 143 b |
+| R10 | `R10-fara_loc_pe_dreapta` | no `free_space` with `rel_pos right` in the frame | ✗ | ✗ | OUG art. 63 (5) (stand at the edge, parallel) |
+| R11 | `R11-panta` | `slope`, whatever the visibility | ✓ | ✗ | art. 143 e |
 
-Fog alone does not ban stopping in this model (scenario 5 tests this). The distance thresholds are
-modelling assumptions. Check them against the current traffic code before submission.
+The law bans stopping both **before and after** intersections, crossings and stations, so an element that the
+car has just passed (`back`) still bans while it is closer than the threshold. Fog bans stopping only when
+visibility drops under 50 m (R7). Tunnels are not listed in art. 142–143, so no rule uses them.
+
+Legal source: HG 1391/2006 (regulation for OUG 195/2002), art. 142 (stopping banned) and art. 143 (parking banned),
+consolidated text of 19.07.2024: https://legislatie.just.ro/Public/DetaliiDocument/285008 ; OUG 195/2002 art. 63
+(definitions, 5 minutes, stand at the edge), consolidated text of 06.11.2026:
+https://legislatie.just.ro/Public/DetaliiDocument/315458 . Every place where stopping is banned bans parking too (art. 143 a).
+
+Not modelled (left out to keep the rule base small): roundabouts, sections where overtaking is banned, stopping
+next to another stopped car, hiding signs, narrow-road and priority signs, cycle tracks and reserved lanes,
+pavement, motorways and E-roads (art. 142 h–k, m–p); roads narrower than 6 m, driveways, alternate and time-limited
+parking (art. 143 c, d, f).
 
 ## 6. Scenarios
 
@@ -129,10 +142,10 @@ CLIPS output.
 | # | Story | Frames → (stop, park), cause | Rules that fire |
 |---|---|---|---|
 | 1 | Residential street | 1–6 Y,Y · 7–12 Y,N (R9) · 13–20 Y,Y (crosswalk > 25 m: no ban) | R9 ×6 |
-| 2 | Junction and crossing | 1–4 Y,Y · 5–9 N,N (R1) · 10–12 Y,Y · 13–17 N,N (R2) · 18–20 Y,Y | R1 ×5, R2 ×5 |
-| 3 | Public transport | 1–5 Y,Y · 6–11 N,N (R4 tram) · 12–14 N,N (R5) · 15–17 Y,Y · 18–20 N,N (R4 bus) | R4 ×9, R5 ×3 |
-| 4 | Level crossing and bridge | 1–3 Y,Y · 4–9 N,N (R3) · 10–12 Y,Y · 13–17 N,N (R6) · 18–20 Y,Y | R3 ×6, R6 ×5 |
-| 5 | Mountain road | 1–4 Y,Y · 5–9 N,N (R7 curve) · 10–12 Y,Y (fog) · 13–15 Y,Y · 16–17 N,N (R7 slope) · 18–20 N,N (R6 tunnel) | R7 ×7, R6 ×3 |
+| 2 | Junction and crossing | 1–4 Y,Y · 5–11 N,N (R1; 10–11 just passed) · 12 Y,Y · 13–19 N,N (R2; 18–19 just passed) · 20 Y,Y | R1 ×7, R2 ×7 |
+| 3 | Public transport | 1–5 Y,Y · 6–11 N,N (R4 tram) · 12–14 N,N (R5; 12 also R4, station just passed) · 15–17 Y,Y · 18–20 N,N (R4 bus) | R4 ×10, R5 ×3 |
+| 4 | Level crossing and bridge | 1–3 Y,N (R11 slope) · 4–11 N,N (R3; 10–11 just passed) · 12 Y,Y · 13–17 N,N (R6) · 18–20 Y,Y | R11 ×3, R3 ×8, R6 ×5 |
+| 5 | Mountain road | 1–4 Y,Y · 5–9 N,N (R7 curve) · 10–11 Y,Y (fog, 70 m: no ban) · 12 N,N (R7 fog, 30 m) · 13–15 Y,N (R11 slope) · 16–17 N,N (R7 + R11 slope) · 18–20 N,N (R6 viaduct) | R7 ×8, R11 ×5, R6 ×3 |
 | 6 | Busy kerb | 1–4 Y,Y · 5–9 N,N (R10) · 10–13 N,N (R8) · 14–16 Y,Y · 17–20 Y,N (R9) | R10 ×5, R8 ×4, R9 ×4 |
 
 Result: **120 / 120 frames give the expected answer.** Every rule fires in at least one scenario.
@@ -144,7 +157,7 @@ the car moves about 2.2 m per frame, so 25 m takes about 11 frames. The scenario
 ## 7. Decision time
 
 Method: 10 runs of each scenario, one value per frame (`<M> AGENT Decision time`), mean and standard
-deviation. Raw values: `timing.csv`. Summary: `timing.md`. Measured on a Linux PC with FuzzyCLIPS:
+deviation. Raw values: `timing.csv`. Summary: `timing.md`. Measured on a Linux PC with FuzzyCLIPS (before the R11 rule was added; one more rule does not change the order of magnitude):
 
 | Scenario | Mean | Std dev | Max |
 |---|---|---|---|
@@ -167,7 +180,7 @@ Fill in with the team names.
 | Part | Student |
 |---|---|
 | Scenarios 1–3, rules R1–R5 | … |
-| Scenarios 4–6, rules R6–R10 | … |
+| Scenarios 4–6, rules R6–R11 | … |
 | Decision rules, test and timing scripts | … |
 | Documentation | … |
 

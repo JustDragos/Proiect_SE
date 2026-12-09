@@ -26,7 +26,9 @@ def seg(*parts):
 
 def approach(typ, thr, bs, le, vis0, vis1, pos='front', ro=''):
     """road_elem that the car approaches: far (>= thr) before bs, inside the
-    threshold from bs to le, passed (rel_pos back) after le."""
+    threshold from bs to le, passed (rel_pos back) after le. The law bans stopping
+    before AND after these elements, so a passed element still bans while it is
+    closer than the threshold."""
     out = {}
     d_bs = thr - 100
     for f in range(vis0, vis1 + 1):
@@ -99,7 +101,8 @@ SCEN[2] = dict(
         approach('crosswalk', 2500, 13, 17, 11, 19, ro='trecere de pietoni'),
         static(rng(1, 3), car('front', 3000), 'masina in fata, la 30 m'),
     ],
-    expected=seg((1, 4, 'YY'), (5, 9, 'NN'), (10, 12, 'YY'), (13, 17, 'NN'), (18, 20, 'YY')),
+    # frames 10-11 and 18-19: element just passed (< 25 m behind) still bans (art. 142 e, f)
+    expected=seg((1, 4, 'YY'), (5, 11, 'NN'), (12, 12, 'YY'), (13, 19, 'NN'), (20, 20, 'YY')),
 )
 
 # 3 - Public transport
@@ -123,16 +126,17 @@ SCEN[4] = dict(
     elems=[
         static(rng(1, 20), FREE, FREE_RO),
         approach('railway_level_crossing', 5000, 4, 9, 1, 11, ro='trecere la nivel cu calea ferata'),
-        static(rng(1, 3), nature('slope', 8000), 'panta usoara, vizibilitate 80 m (buna)'),
+        static(rng(1, 3), nature('slope', 8000), 'panta usoara, vizibilitate 80 m (buna, dar stationarea in panta e interzisa)'),
         static(rng(13, 17), nature('bridge', 9000), 'pe pod'),
         static(rng(10, 12), car('back', 2000, 'bus'), 'autobuz in spate, la 20 m'),
     ],
-    expected=seg((1, 3, 'YY'), (4, 9, 'NN'), (10, 12, 'YY'), (13, 17, 'NN'), (18, 20, 'YY')),
+    # frames 1-3: slope bans parking (art. 143 e); 10-11: crossing < 50 m behind still bans (art. 142 b)
+    expected=seg((1, 3, 'YN'), (4, 11, 'NN'), (12, 12, 'YY'), (13, 17, 'NN'), (18, 20, 'YY')),
 )
 
 # 5 - Mountain road
 SCEN[5] = dict(
-    title='Drum de munte: curba, ceata, panta, tunel',
+    title='Drum de munte: curba, ceata, panta, viaduct',
     speed=[45, 42, 40, 36, 32, 30, 30, 30, 32, 30, 30, 30, 35, 40, 38, 34, 32, 35, 40, 40],
     elems=[
         static(rng(1, 20), FREE, FREE_RO),
@@ -140,12 +144,14 @@ SCEN[5] = dict(
          for f, v in zip(rng(1, 4), [9000, 8000, 7000, 6000])},
         {f: (nature('curve', v), f'curba, vizibilitate {v // 100} m (redusa)')
          for f, v in zip(rng(5, 9), [4500, 3500, 3000, 3000, 3200])},
-        static(rng(10, 12), nature('fog', 2000), 'ceata, vizibilitate 20 m (momeala: ceata singura nu interzice)'),
-        static(rng(13, 15), nature('slope', 7000), 'panta, vizibilitate 70 m (buna)'),
+        static(rng(10, 11), nature('fog', 7000), 'ceata usoara, vizibilitate 70 m (peste 50 m, nu interzice)'),
+        static(rng(12, 12), nature('fog', 3000), 'ceata deasa, vizibilitate 30 m (sub 50 m)'),
+        static(rng(13, 15), nature('slope', 7000), 'panta, vizibilitate 70 m (buna, dar stationarea in panta e interzisa)'),
         static(rng(16, 17), nature('slope', 2000), 'panta, vizibilitate 20 m (redusa)'),
-        static(rng(18, 20), nature('tunnel', 6000), 'in tunel'),
+        static(rng(18, 20), nature('viaduct', 6000), 'pe viaduct'),
     ],
-    expected=seg((1, 4, 'YY'), (5, 9, 'NN'), (10, 12, 'YY'), (13, 15, 'YY'), (16, 17, 'NN'), (18, 20, 'NN')),
+    expected=seg((1, 4, 'YY'), (5, 9, 'NN'), (10, 11, 'YY'), (12, 12, 'NN'), (13, 15, 'YN'), (16, 17, 'NN'),
+                 (18, 20, 'NN')),
 )
 
 # 6 - Busy kerb
