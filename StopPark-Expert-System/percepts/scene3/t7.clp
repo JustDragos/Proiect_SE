@@ -1,71 +1,71 @@
-(ag_percept
-	(percept_pobj ev)
-	(percept_pname isa)
-	(percept_pval eveniment)
+(sensor_fact
+	(object frame)
+	(property is_a)
+	(value frame)
 )
 
-(ag_percept
-	(percept_pobj ego)
-	(percept_pname isa)
-	(percept_pval ego)
+(sensor_fact
+	(object own_car)
+	(property is_a)
+	(value own_car)
 )
 
-(ag_percept
-	(percept_pobj ego)
-	(percept_pname speed)
-	(percept_pval 32)
+(sensor_fact
+	(object own_car)
+	(property speed_kmh)
+	(value 32)
 )
 
-(ag_percept
-	(percept_pobj elem1)
-	(percept_pname partof)
-	(percept_pval ev)
+(sensor_fact
+	(object thing1)
+	(property part_of)
+	(value frame)
 )
 
-(ag_percept
-	(percept_pobj elem1)
-	(percept_pname isa)
-	(percept_pval road_attribute)
+(sensor_fact
+	(object thing1)
+	(property is_a)
+	(value road_attribute)
 )
 
-(ag_percept
-	(percept_pobj elem1)
-	(percept_pname has_type)
-	(percept_pval free_space)
+(sensor_fact
+	(object thing1)
+	(property type)
+	(value free_space)
 )
 
-(ag_percept
-	(percept_pobj elem1)
-	(percept_pname rel_pos)
-	(percept_pval right)
+(sensor_fact
+	(object thing1)
+	(property position)
+	(value right)
 )
 
-(ag_percept
-	(percept_pobj elem2)
-	(percept_pname partof)
-	(percept_pval ev)
+(sensor_fact
+	(object thing2)
+	(property part_of)
+	(value frame)
 )
 
-(ag_percept
-	(percept_pobj elem2)
-	(percept_pname isa)
-	(percept_pval road_elem)
+(sensor_fact
+	(object thing2)
+	(property is_a)
+	(value road_elem)
 )
 
-(ag_percept
-	(percept_pobj elem2)
-	(percept_pname has_type)
-	(percept_pval tram_station)
+(sensor_fact
+	(object thing2)
+	(property type)
+	(value tram_station)
 )
 
-(ag_percept
-	(percept_pobj elem2)
-	(percept_pname rel_pos)
-	(percept_pval right_front)
+(sensor_fact
+	(object thing2)
+	(property position)
+	(value right_front)
 )
 
-(ag_percept
-	(percept_pobj elem2)
-	(percept_pname rel_dist)
-	(percept_pval 1940)
+(sensor_fact
+	(object thing2)
+	(property distance_cm)
+	(value 1940)
 )

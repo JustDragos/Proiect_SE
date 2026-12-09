@@ -4,6 +4,7 @@
 (load "Working Decisions/MAIN.clp")
 (load "Working Decisions/PERCEPT-MANAGER.clp")
 (load "Working Decisions/AGENT.clp")
+(load "Working Decisions/RULES.clp")
 (reset)
 ;(printout t "INFERENCE TIME START: " (time) crlf)
 (run ?*totalNrRules*)

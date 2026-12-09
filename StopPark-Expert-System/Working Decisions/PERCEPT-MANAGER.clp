@@ -7,7 +7,7 @@
 ;;  percepts/sceneN/t<timp>.clp. It halts the run when that file does not exist.
 ;;
 ;;  Contains: module definition, scenario folder (?*perceptsDir*), templates
-;;            timp and ag_percept, rules hk-ag_percepts and advance-time-percepts,
+;;            timp and sensor_fact, rules delete-previous-frame-facts and advance-time-percepts,
 ;;            the initial fact (timp (valoare 0)).
 ;;
 ;;======================================================================
@@ -19,7 +19,7 @@
  ;CLIPS 6.4 (import MAIN deftemplate initial-fact)
  (import MAIN deftemplate tic)
  (export deftemplate timp)
- (export deftemplate ag_percept)
+ (export deftemplate sensor_fact)
 )
 
 
@@ -33,10 +33,10 @@
 
 (deftemplate PERCEPT-MANAGER::timp (slot valoare))
 
-(deftemplate PERCEPT-MANAGER::ag_percept
-    (slot percept_pname)
-    (slot percept_pval)
-    (slot percept_pobj))
+(deftemplate PERCEPT-MANAGER::sensor_fact
+    (slot property)
+    (slot value)
+    (slot object))
 
 
 ;;---------------------------- rules ----------------------------
@@ -44,11 +44,11 @@
 ;
 ;-------Delete prior percepts ------------
 ;
-(defrule PERCEPT-MANAGER::hk-ag_percepts
+(defrule PERCEPT-MANAGER::delete-previous-frame-facts
     (tic) ; to avoid deleting newly added percepts
-    ?fp <- (ag_percept (percept_pname ?pn) (percept_pval ?pv))
+    ?fp <- (sensor_fact (property ?pn) (value ?pv))
 => 
-    (if (eq ?*sim-in-debug* TRUE) then (printout t "    <D>hk-ag_percepts retract " ?pn " " ?pv crlf))
+    (if (eq ?*sim-in-debug* TRUE) then (printout t "    <D>delete-previous-frame-facts retract " ?pn " " ?pv crlf))
     (retract ?fp)
 )
 

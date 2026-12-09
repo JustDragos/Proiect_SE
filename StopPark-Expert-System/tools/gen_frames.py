@@ -193,9 +193,18 @@ SCEN[6] = dict(
 
 
 # ---------------------------------------------------------------- writers
+# Readable names written to the frame files. The scenario tables above keep their short internal
+# keys (isa, has_type, ...); they are translated here, when the fact is written.
+PROPERTY = {'isa': 'is_a', 'partof': 'part_of', 'has_type': 'type', 'rel_pos': 'position',
+            'rel_dist': 'distance_cm', 'has_visibility': 'visibility_cm', 'speed': 'speed_kmh'}
+WORD = {'ev': 'frame', 'eveniment': 'frame', 'ego': 'own_car'}
+
+
 def fact(obj, name, val):
-    return (f'(ag_percept\n\t(percept_pobj {obj})\n\t(percept_pname {name})\n'
-            f'\t(percept_pval {val})\n)\n')
+    obj, name = WORD.get(obj, obj), PROPERTY[name]
+    val = WORD.get(val, val) if isinstance(val, str) else val
+    return (f'(sensor_fact\n\t(object {obj})\n\t(property {name})\n'
+            f'\t(value {val})\n)\n')
 
 
 DA = {'Y': 'permisa', 'N': 'interzisa'}
@@ -224,7 +233,7 @@ def main():
                     continue
                 k += 1
                 props, ro = el[f]
-                obj = f'elem{k}'
+                obj = f'thing{k}'
                 txt.append(fact(obj, 'partof', 'ev'))
                 for pn, pv in props.items():
                     txt.append(fact(obj, pn, pv))

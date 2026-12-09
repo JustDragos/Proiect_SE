@@ -37,18 +37,18 @@ The agent does not receive the intended duration; it reports the status of **bot
 
 | Requirement | How it is met |
 |---|---|
-| Input is a series of **frames** (clips); a frame is one instant holding a set of **facts** (sensor readings). | A frame is a file of `ag_percept` facts **(inherited)**. |
+| Input is a series of **frames** (clips); a frame is one instant holding a set of **facts** (sensor readings). | A frame is a file of `sensor_fact` facts **(inherited)**. |
 | Facts are *object – property – value* (e.g. "object 1 is a car", "object 1 relative position left", "distance from object 2"). | Same fact shape **(inherited)**, new vocabulary (§5). |
 | Each **folder** is one **test scenario** holding *k* frames. | `percepts/sceneN/t1.clp … tk.clp`. |
 | **3 scenarios per student, 20–30 frames per scenario.** | **6 scenarios × 20 frames** (§7). The overtaking project only had 10. |
 | After the first frame is processed it is removed from working memory; intermediate data may be kept. | Percepts of frame *t* are retracted before *t+1* is loaded **(inherited)**. |
-| Sensors have a **transfer time**; the car's **speed** is a per-frame sensor reading. | Timings in §4; `speed` is a per-frame fact (§5) and is used in the timing analysis (§8). |
+| Sensors have a **transfer time**; the car's **speed** is a per-frame sensor reading. | Timings in §4; `speed_kmh` is a per-frame fact (§5) and is used in the timing analysis (§8). |
 
 ### 2.2 Rules
 
 * Model the traffic rules: given the frame, is the maneuver permitted?
 * Simplifying assumption allowed: the maneuver is **permitted by default** and rules only veto it.
-* The agent file (`Working Decisions/AGENT.clp`, module `AGENT`) holds the rules and outputs *allowed / prohibited*.
+* The rules are in `Working Decisions/RULES.clp` (module `AGENT`); `Working Decisions/AGENT.clp` holds the rest of the agent (timer, copying sensor facts, printing *allowed / prohibited*, cleanup).
 
 ### 2.3 Performance
 
@@ -83,7 +83,7 @@ Same three-module CLIPS design as the overtaking system **(inherited)**.
                              ▼                           ▼
               ┌──────────────────────────┐   ┌───────────────────────────────┐
               │     PERCEPT-MANAGER      │   │             AGENT             │
-              │ delete old ag_percept    │   │ percepts → moment beliefs     │
+              │ delete old sensor_fact    │   │ percepts → moment beliefs     │
               │ timp := timp + 1         │──▶│ veto rules → stop-banned /    │
               │ load-facts t<timp>.clp   │   │              park-banned      │
               └──────────────────────────┘   │ decide + print both maneuvers │
@@ -101,14 +101,14 @@ Same three-module CLIPS design as the overtaking system **(inherited)**.
 
 | Salience | Rule | Status |
 |---|---|---|
-| 96 | `time_start` — `(tstart (time))` | inherited |
-| 93 | `percepts_into_beliefs` — each `ag_percept` → `ag_bel` of type `moment` | inherited |
-| 89 | `initCycle-stop-park` — asserts nothing banned; both maneuvers *allowed* by default | **new** (replaces `initCycle-overtaking`) |
+| 96 | `start-decision-timer` — `(tstart (time))` | inherited |
+| 93 | `copy-sensor-facts-into-beliefs` — each `sensor_fact` → `belief` of type `moment` | inherited |
+| 89 | `open-decisions-for-this-frame` — asserts nothing banned; both maneuvers *allowed* by default | **new** (replaces `initCycle-overtaking`) |
 | 0 | veto rules R1–R11 (§6) — assert `stop-banned` or `park-banned` | **new** |
 | −10 | `decide-stopping` / `decide-parking` — turn the bans into the two decisions (§3.2) | **new** |
-| −50 | `tell` — print one line per maneuver in `(ASK …)` | adapted |
-| −85 | `hk-eliminate-momentan-current-bel` | inherited |
-| −92 | `time_end` — print decision time | inherited |
+| −50 | `print-decisions` — print one line per maneuver in `(ASK …)` | adapted |
+| −85 | `clear-frame-beliefs` | inherited |
+| −92 | `print-decision-time` — print decision time | inherited |
 
 ### 3.2 Decision logic (new)
 
@@ -116,11 +116,11 @@ Veto rules **do not retract the default**. They only assert an intermediate beli
 on the same frame without racing for the same fact (the overtaking design retracts one shared *allowed* fact):
 
 ```clips
-(ag_bel (bel_type moment) (bel_pname stop-banned) (bel_pval yes) (bel_pobj ?cause))   ; stopping and parking banned
-(ag_bel (bel_type moment) (bel_pname park-banned) (bel_pval yes) (bel_pobj ?cause))   ; parking only
+(belief (lifetime moment) (property stop-banned) (value yes) (object ?cause))   ; stopping and parking banned
+(belief (lifetime moment) (property park-banned) (value yes) (object ?cause))   ; parking only
 ```
 
-`?cause` is the object (e.g. `elem2`) that triggered the ban, so the output can explain itself in debug mode.
+`?cause` is the object (e.g. `thing2`) that triggered the ban, so the output can explain itself in debug mode.
 
 | Condition | `stopping-maneuver` | `parking-maneuver` |
 |---|---|---|
@@ -139,6 +139,25 @@ AGENT parking-maneuver prohibited
 Termination is the same as before: `(run ?*totalNrRules*)` with a per-scenario firing budget
 **(inherited; to be recounted)** — see §11.
 
+### 3.3 Why the rules are in their own file (`RULES.clp`)
+
+The traffic rules (R1–R11, the four decision rules and the `open-decisions-for-this-frame` rule) were moved out of
+`AGENT.clp` into `Working Decisions/RULES.clp`. They still belong to module `AGENT` (every rule is named
+`AGENT::…`), so no behaviour changed: all six scenarios still match their expected results frame by frame.
+
+Reasons:
+
+* **The agent has other jobs than checking rules.** Timing, copying sensor facts into beliefs, printing and
+  cleanup are about *how the agent runs*; R1–R11 are about *what the law says*. Mixing them made `AGENT.clp`
+  long and hid the parts that are not rules.
+* **Room to grow.** New agent behaviour (more time measurement, new outputs, persistent beliefs, §12) can be added
+  to `AGENT.clp` or to new files without touching the law.
+* **Easier to navigate.** To change or review a legal rule one opens one file, and the rule list of §6 maps directly
+  to `RULES.clp`.
+* **Fewer merge conflicts.** Rule edits and plumbing edits no longer collide in the same file.
+* **Load order.** `go` loads `AGENT.clp` first (module, template, globals), then `RULES.clp`, because the rules use
+  the module and the `belief` template defined there.
+
 ## 4. Sensors
 
 Reused from the overtaking project **(inherited)**. A frame is extracted every **200 ms**; a scenario is
@@ -154,7 +173,7 @@ extraction order.
 | Advanced map system | static restrictions from position: stations, crossings, signs | 5 ms + 150 ms |
 | Gyroscope | road slope / inclination | < 1 ms |
 | Front camera + deep-learning classifier | classifies signs, stations, crossings, tracks | 16 ms + 150 ms |
-| **Speed sensor** (new) | ego speed, one value per frame | not specified — to be documented |
+| **Speed sensor** (new) | speed of our own car, one value per frame | not specified — to be documented |
 
 Assumptions:
 
@@ -162,15 +181,15 @@ Assumptions:
 * If the rangefinder reports its maximum distance, there is nothing nearby.
 * Detected **free space** on the right is automatically large enough for the car (≥ 3.5 m long, as in the original).
 * Buffers signal entry onto a bridge, a viaduct, under a bridge or into a tunnel.
-* `percept_pobj` can be any object name (`elem1`, `elem2`, …).
+* `object` can be any object name (`thing1`, `thing2`, …).
 
 ## 5. Fact syntax
 
-### 5.1 Templates **(inherited, unchanged)**
+### 5.1 Templates **(inherited structure, fields renamed for readability)**
 
 ```clips
-(deftemplate PERCEPT-MANAGER::ag_percept (slot percept_pobj) (slot percept_pname) (slot percept_pval))
-(deftemplate AGENT::ag_bel (slot bel_type) (slot bel_pname) (slot bel_pval) (slot bel_pobj))   ; bel_type: moment
+(deftemplate PERCEPT-MANAGER::sensor_fact (slot object) (slot property) (slot value))
+(deftemplate AGENT::belief (slot lifetime) (slot property) (slot value) (slot object))   ; lifetime: moment
 (deftemplate PERCEPT-MANAGER::timp (slot valoare))
 (deftemplate MAIN::tic)
 ```
@@ -178,57 +197,57 @@ Assumptions:
 ### 5.2 Frame file layout
 
 ```clips
-(ag_percept (percept_pobj ev)    (percept_pname isa)    (percept_pval eveniment))   ; the frame
-(ag_percept (percept_pobj ego)   (percept_pname isa)    (percept_pval ego))         ; the car itself  (new)
-(ag_percept (percept_pobj ego)   (percept_pname speed)  (percept_pval 40))          ; km/h            (new)
-(ag_percept (percept_pobj elem1) (percept_pname partof) (percept_pval ev))
-(ag_percept (percept_pobj elem1) (percept_pname isa)    (percept_pval road_elem))
-… further properties of elem1 …
+(sensor_fact (object frame)   (property is_a)      (value frame))      ; the frame
+(sensor_fact (object own_car) (property is_a)      (value own_car))    ; the car itself  (new)
+(sensor_fact (object own_car) (property speed_kmh) (value 40))         ; km/h            (new)
+(sensor_fact (object thing1)  (property part_of)   (value frame))
+(sensor_fact (object thing1)  (property is_a)      (value road_elem))
+… further properties of thing1 …
 ```
 
 ### 5.3 Properties by category
 
 Dominant change versus the overtaking system: fewer vehicle facts, more road-element and sign facts.
 
-**`isa ego`** (new) — the car. `speed`: number, km/h.
+**`is_a own_car`** (new) — the car. `speed_kmh`: number, km/h.
 
-**`isa road_elem`** — stereo camera + DL classifier + maps
+**`is_a road_elem`** — stereo camera + DL classifier + maps
 
 | `pname` | `pval` |
 |---|---|
-| `rel_dist` | number (cm); `0` = the car is on/at the element |
-| `rel_pos` | `front`, `back`, `left`, `right`, `right_front`. Elements with `back` are already passed; the law bans stopping before **and after** intersections, crossings and stations, so they still trigger R1–R4 while closer than the threshold. |
-| `has_type` | `intersection`\*, `crosswalk`, `railway_level_crossing`, `tram_station`, `tram_station_without_shelter`, `bus_station` |
+| `distance_cm` | number (cm); `0` = the car is on/at the element |
+| `position` | `front`, `back`, `left`, `right`, `right_front`. Elements with `back` are already passed; the law bans stopping before **and after** intersections, crossings and stations, so they still trigger R1–R4 while closer than the threshold. |
+| `type` | `intersection`\*, `crosswalk`, `railway_level_crossing`, `tram_station`, `tram_station_without_shelter`, `bus_station` |
 
 \* Unlike the overtaking system, intersections are modelled as a plain `road_elem` of type `intersection`; the
 `is_road` / `is_driven` attributes are not needed for stop/park.
 
-**`isa road_nature`** — rangefinder + gyroscope + maps + stereo camera
+**`is_a road_nature`** — rangefinder + gyroscope + maps + stereo camera
 
 | `pname` | `pval` |
 |---|---|
-| `has_visibility` | number (cm) |
-| `has_type` | `curve`, `slope`, `fog`, `bridge`, `under_bridge`, `viaduct`, `tunnel` |
+| `visibility_cm` | number (cm) |
+| `type` | `curve`, `slope`, `fog`, `bridge`, `under_bridge`, `viaduct`, `tunnel` |
 
 *Use `road_nature` exactly — the hyphenated `road-nature` in the old overtaking data must not be copied.*
 
-**`isa road_attribute`** — gyroscope + maps + DL classifier
+**`is_a road_attribute`** — gyroscope + maps + DL classifier
 
 | `pname` | `pval` |
 |---|---|
-| `rel_dist` | number (cm), optional |
-| `rel_pos` | for `free_space`: `right` (the kerb side the car would stop on) |
-| `has_type` | `tram_tracks`, `no_stopping_sign`, `no_parking_sign` (= car inside the sign's zone, art. 66 (6)), `end_of_no_stopping_zone`, `end_of_no_parking_zone`, `free_space`, `discontinuous_strip`, `continuous_strip` |
+| `distance_cm` | number (cm), optional |
+| `position` | for `free_space`: `right` (the kerb side the car would stop on) |
+| `type` | `tram_tracks`, `no_stopping_sign`, `no_parking_sign` (= car inside the sign's zone, art. 66 (6)), `end_of_no_stopping_zone`, `end_of_no_parking_zone`, `free_space`, `discontinuous_strip`, `continuous_strip` |
 
-**`isa vehicle`** — kept for realism (parked cars, traffic) but **not used** by any rule in this version
-(`has_type car`, `bus`, `tram`, …; `rel_pos`, `rel_dist`).
+**`is_a vehicle`** — kept for realism (parked cars, traffic) but **not used** by any rule in this version
+(`type car`, `bus`, `tram`, …; `position`, `distance_cm`).
 
 Rule of thumb for modelling a frame: *to forbid something, a sensor must report it; the absence of
 `free_space` on the right is itself a reportable condition (R10).*
 
 ## 6. Rule base (simplified Romanian law) — 11 rules
 
-All rules live in `AGENT` (`Working Decisions/AGENT.clp`). Each fires when its pattern matches in the current frame and
+All rules live in `AGENT` (`Working Decisions/RULES.clp`). Each fires when its pattern matches in the current frame and
 asserts a ban belief (§3.2). Distances use the sensor's centimetres. Thresholds come from the current law.
 Legal source: HG 1391/2006 (regulation for OUG 195/2002), art. 142 (stopping banned) and art. 143 (parking banned),
 consolidated text of 19.07.2024: https://legislatie.just.ro/Public/DetaliiDocument/285008 ; OUG 195/2002 art. 63
@@ -237,17 +256,17 @@ https://legislatie.just.ro/Public/DetaliiDocument/315458 . Every place where sto
 
 | # | Rule name | Situation | Condition on beliefs | Stopping | Parking |
 |---|---|---|---|---|---|
-| R1 | `intersectie` | Intersection (art. 142 f) | `road_elem` type `intersection`, `rel_pos` ∈ {front, back}, `rel_dist` < 2500 (25 m) | ✗ | ✗ |
-| R2 | `trecere_pietoni` | Pedestrian crossing (art. 142 e) | `road_elem` type `crosswalk`, `rel_pos` ∈ {front, back}, `rel_dist` < 2500 | ✗ | ✗ |
-| R3 | `trecere_cale_ferata` | Railway level crossing (art. 142 b) | `road_elem` type `railway_level_crossing`, `rel_pos` ∈ {front, back}, `rel_dist` < 5000 (50 m) | ✗ | ✗ |
-| R4 | `statie_transport_public` | Tram / bus station (art. 142 g) | `road_elem` type `tram_station`, `tram_station_without_shelter` or `bus_station`, `rel_pos` ∈ {front, right_front, back}, `rel_dist` < 2500 | ✗ | ✗ |
-| R5 | `linii_tramvai` | Tram tracks on the carriageway (art. 142 l) | `road_attribute` type `tram_tracks` | ✗ | ✗ |
-| R6 | `pod_pasaj_viaduct_tunel` | Bridge, under a bridge / overpass, viaduct (art. 142 c), tunnel (art. 141 (7)) | `road_nature` type ∈ {`bridge`, `under_bridge`, `viaduct`, `tunnel`} | ✗ | ✗ |
-| R7 | `vizibilitate_redusa` | Visibility under 50 m (art. 142 d) | any `road_nature` (curve, slope, fog, …) with `has_visibility` < 5000 | ✗ | ✗ |
-| R8 | `semn_oprire_interzisa` | Inside a "no stopping" sign zone (art. 142 a, art. 66 (6)) | `road_attribute` type `no_stopping_sign` | ✗ | ✗ |
-| R9 | `semn_stationare_interzisa` | Inside a "no parking" sign zone (art. 143 b, art. 66 (6)) | `road_attribute` type `no_parking_sign` | ✓ | ✗ |
-| R10 | `fara_loc_pe_dreapta` | No room at the kerb (OUG art. 63 (5)) | the frame contains **no** `road_attribute` `free_space` with `rel_pos right` | ✗ | ✗ |
-| R11 | `panta` | Slope (art. 143 e) | `road_nature` type `slope`, any visibility | ✓ | ✗ |
+| R1 | `R1-no-stopping-near-intersection` | Intersection (art. 142 f) | `road_elem` type `intersection`, `position` ∈ {front, back}, `distance_cm` < 2500 (25 m) | ✗ | ✗ |
+| R2 | `R2-no-stopping-near-crosswalk` | Pedestrian crossing (art. 142 e) | `road_elem` type `crosswalk`, `position` ∈ {front, back}, `distance_cm` < 2500 | ✗ | ✗ |
+| R3 | `R3-no-stopping-near-railway-crossing` | Railway level crossing (art. 142 b) | `road_elem` type `railway_level_crossing`, `position` ∈ {front, back}, `distance_cm` < 5000 (50 m) | ✗ | ✗ |
+| R4 | `R4-no-stopping-near-public-transport-stop` | Tram / bus station (art. 142 g) | `road_elem` type `tram_station`, `tram_station_without_shelter` or `bus_station`, `position` ∈ {front, right_front, back}, `distance_cm` < 2500 | ✗ | ✗ |
+| R5 | `R5-no-stopping-on-tram-tracks` | Tram tracks on the carriageway (art. 142 l) | `road_attribute` type `tram_tracks` | ✗ | ✗ |
+| R6 | `R6-no-stopping-on-bridge-or-in-tunnel` | Bridge, under a bridge / overpass, viaduct (art. 142 c), tunnel (art. 141 (7)) | `road_nature` type ∈ {`bridge`, `under_bridge`, `viaduct`, `tunnel`} | ✗ | ✗ |
+| R7 | `R7-no-stopping-when-visibility-under-50m` | Visibility under 50 m (art. 142 d) | any `road_nature` (curve, slope, fog, …) with `visibility_cm` < 5000 | ✗ | ✗ |
+| R8 | `R8-no-stopping-in-no-stopping-zone` | Inside a "no stopping" sign zone (art. 142 a, art. 66 (6)) | `road_attribute` type `no_stopping_sign` | ✗ | ✗ |
+| R9 | `R9-no-parking-in-no-parking-zone` | Inside a "no parking" sign zone (art. 143 b, art. 66 (6)) | `road_attribute` type `no_parking_sign` | ✓ | ✗ |
+| R10 | `R10-no-stopping-without-free-kerb-space` | No room at the kerb (OUG art. 63 (5)) | the frame contains **no** `road_attribute` `free_space` with `position right` | ✗ | ✗ |
+| R11 | `R11-no-parking-on-slope` | Slope (art. 143 e) | `road_nature` type `slope`, any visibility | ✓ | ✗ |
 
 ✗ = banned (assert `stop-banned` for ✗/✗ rows, `park-banned` for R9 and R11), ✓ = unaffected.
 Default (§3.1): both maneuvers allowed when no rule fires.
@@ -289,8 +308,8 @@ result go into `scenes/scenariul N` (as before), one frame per entry, so they ca
 
 ## 8. Performance measurement
 
-* `?*ag-measure-time*` enables a `<M> AGENT Decision time: x sec.` line per frame (inherited; `time_start` at
-  salience 96 → `time_end` at −92).
+* `?*ag-measure-time*` enables a `<M> AGENT Decision time: x sec.` line per frame (inherited; `start-decision-timer` at
+  salience 96 → `print-decision-time` at −92).
 * Method (inherited from `DocuSE.ods`): 10 runs per frame per scenario; mean and standard deviation per frame,
   then per scenario. For 20-frame scenarios the sheet needs 20 rows per scenario.
 * Baseline from the overtaking system: **~2×10⁻⁵ s … 1.2×10⁻⁴ s** per frame. The stop/park system does two
@@ -309,9 +328,9 @@ Requires CLIPS 6.x. From the project folder:
 CLIPS> (batch "go")
 ```
 
-`go` clears the environment, loads the three module files in dependency order (`Working Decisions/MAIN.clp`,
+`go` clears the environment, loads the module files in dependency order (`Working Decisions/MAIN.clp`,
 `PERCEPT-MANAGER.clp`, `AGENT.clp` — one file per module, each with its module definition, templates, globals,
-rules and initial facts), then `(reset)` and `(run ?*totalNrRules*)`.
+rules and initial facts — then `RULES.clp`, the traffic rules of module `AGENT`), then `(reset)` and `(run ?*totalNrRules*)`.
 
 Choose a scenario with `./run.sh N`, or by editing `?*perceptsDir*` (`./percepts/sceneN/`) in
 `Working Decisions/PERCEPT-MANAGER.clp`. `?*totalNrRules*` (in `MAIN.clp`) is only a safety cap; the run halts by itself.
@@ -328,7 +347,8 @@ StopPark-Expert-System/                   new system (to be created)
   go, run.sh                              entry points
   Working Decisions/MAIN.clp              module MAIN
   Working Decisions/PERCEPT-MANAGER.clp   module PERCEPT-MANAGER (halts when the next frame is missing)
-  Working Decisions/AGENT.clp             module AGENT: R1–R11 + decision rules + ASK facts (new)
+  Working Decisions/AGENT.clp             module AGENT: timer, sensor facts -> beliefs, printing, cleanup, ASK facts
+  Working Decisions/RULES.clp             module AGENT: the traffic rules R1–R11 + decision rules (new)
   percepts/scene1..6/t1..t20.clp          frames (new)
   scenes/scenariul 1..6                   scenario text + expected result per frame (new)
   docs: documentation (PDF) + timing spreadsheet
@@ -352,7 +372,7 @@ Details in [docs/spec-overtaking-reference.md](docs/spec-overtaking-reference.md
 * Vehicle-based rules: double parking, stopping in front of a driveway/gate, bus-only lane.
 * Fire hydrant, taxi stand, disabled-person bay.
 * Using the stopping duration as an input fact (`(request stopping 3min)`).
-* Persistent beliefs across frames (`bel_type fluent`): "a ban seen 1 s ago and not yet passed".
+* Persistent beliefs across frames (`lifetime fluent`): "a ban seen 1 s ago and not yet passed".
 * A speed-based feasibility rule (can the car actually stop before the zone?).
 
 ## 13. Contributions
@@ -379,4 +399,4 @@ second; documentation sections written by whoever wrote the corresponding part, 
 2. Overtaking Expert System (reference implementation in `Overtaking-Expert-System/`) — architecture, fact
    syntax, timing method.
 3. CLIPS 6.x reference manual (modules, salience, `load-facts`, `time`).
-4. Time-measurement technique credited in `Working Decisions/AGENT.clp` (`time_start`): Portik Annamaria & Stan Lavinia, CTI 2019.
+4. Time-measurement technique credited in `Working Decisions/AGENT.clp` (`start-decision-timer`): Portik Annamaria & Stan Lavinia, CTI 2019.
