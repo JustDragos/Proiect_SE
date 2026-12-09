@@ -269,10 +269,10 @@ frame and the car drives at 30–50 km/h. A segment lists the frames it covers a
 
 | # | Story | Frames → (S, P), cause |
 |---|---|---|
-| 1 | **Residential street.** Free kerb, then a "no parking" sign, then free again. | 1–6 → Y,Y · 7–12 → **Y,N** (R9) · 13–20 → Y,Y |
-| 2 | **Junction and crossing.** Intersection ahead, passed, then a pedestrian crossing. | 1–4 → Y,Y · 5–11 → **N,N** (R1, intersection < 25 m ahead or behind) · 12 → Y,Y · 13–19 → **N,N** (R2, crosswalk < 25 m ahead or behind) · 20 → Y,Y |
-| 3 | **Public transport.** Tram station ahead, then tram tracks, then a bus station. | 1–5 → Y,Y · 6–11 → **N,N** (R4, tram station) · 12–14 → **N,N** (R5, tracks) · 15–17 → Y,Y · 18–20 → **N,N** (R4, bus station) |
-| 4 | **Level crossing and bridge.** Slope, railway crossing, then a bridge. | 1–3 → **Y,N** (R11, slope) · 4–11 → **N,N** (R3, crossing < 50 m ahead or behind) · 12 → Y,Y · 13–17 → **N,N** (R6, bridge) · 18–20 → Y,Y |
+| 1 | **Residential street.** Free kerb, then a "no parking" sign, then free again. | 1–6 → Y,Y · 7–12 → **Y,N** (R9) · 13–20 → Y,Y (17–20: crosswalk > 25 m ahead, decoy) |
+| 2 | **Junction and crossing.** Intersection ahead, passed, then a pedestrian crossing. | 1–4 → Y,Y · 5–13 → **N,N** (R1, intersection < 25 m ahead or behind) · 14 → Y,Y · 15–20 → **N,N** (R2, crosswalk < 25 m ahead or behind) |
+| 3 | **Public transport.** Tram station ahead, then tram tracks, then a bus station. | 1–5 → Y,Y · 6–16 → **N,N** (R4, tram station < 25 m ahead or behind; 12–14 also R5, tracks) · 17 → Y,Y · 18–20 → **N,N** (R4, bus station) |
+| 4 | **Level crossing and bridge.** Slope, railway crossing, then a bridge. | 1–3 → **Y,N** (R11, slope) · 4–14 → **N,N** (R3, crossing < 50 m ahead or behind) · 15 → Y,Y · 16–19 → **N,N** (R6, bridge) · 20 → Y,Y |
 | 5 | **Mountain road.** Curve with low visibility, fog, a slope, then a viaduct. | 1–4 → Y,Y · 5–9 → **N,N** (R7, curve, visibility 3000) · 10–11 → Y,Y (light fog, visibility 7000, **no rule** — decoy) · 12 → **N,N** (R7, thick fog, visibility 3000) · 13–15 → **Y,N** (R11, slope) · 16–17 → **N,N** (R7 + R11, slope, visibility 2000) · 18–20 → **N,N** (R6, viaduct) |
 | 6 | **Busy kerb.** Parked cars fill the kerb (no free space), then a free kerb with a "no stopping" sign, then free, then a "no parking" sign. | 1–4 → Y,Y · 5–9 → **N,N** (R10, no `free_space right`) · 10–13 → **N,N** (R8, free space present) · 14–16 → Y,Y · 17–20 → **Y,N** (R9) |
 

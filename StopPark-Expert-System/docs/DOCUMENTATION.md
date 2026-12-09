@@ -141,10 +141,10 @@ CLIPS output.
 
 | # | Story | Frames → (stop, park), cause | Rules that fire |
 |---|---|---|---|
-| 1 | Residential street | 1–6 Y,Y · 7–12 Y,N (R9) · 13–20 Y,Y (crosswalk > 25 m: no ban) | R9 ×6 |
-| 2 | Junction and crossing | 1–4 Y,Y · 5–11 N,N (R1; 10–11 just passed) · 12 Y,Y · 13–19 N,N (R2; 18–19 just passed) · 20 Y,Y | R1 ×7, R2 ×7 |
-| 3 | Public transport | 1–5 Y,Y · 6–11 N,N (R4 tram) · 12–14 N,N (R5; 12 also R4, station just passed) · 15–17 Y,Y · 18–20 N,N (R4 bus) | R4 ×10, R5 ×3 |
-| 4 | Level crossing and bridge | 1–3 Y,N (R11 slope) · 4–11 N,N (R3; 10–11 just passed) · 12 Y,Y · 13–17 N,N (R6) · 18–20 Y,Y | R11 ×3, R3 ×8, R6 ×5 |
+| 1 | Residential street | 1–6 Y,Y · 7–12 Y,N (R9) · 13–20 Y,Y (17–20: crosswalk 42→33 m ahead, > 25 m: no ban) | R9 ×6 |
+| 2 | Junction and crossing | 1–4 Y,Y · 5–13 N,N (R1; 10–13 passed, < 25 m behind) · 14 Y,Y (intersection 27.8 m behind, crosswalk 27 m ahead) · 15–20 N,N (R2; 19–20 passed, < 25 m behind) | R1 ×9, R2 ×6 |
+| 3 | Public transport | 1–5 Y,Y · 6–16 N,N (R4 tram station ahead, then < 25 m behind; 12–14 also R5) · 17 Y,Y (station 26.6 m behind, bus stop 27 m ahead) · 18–20 N,N (R4 bus) | R4 ×14, R5 ×3 |
+| 4 | Level crossing and bridge | 1–3 Y,N (R11 slope) · 4–14 N,N (R3; 10–14 passed, < 50 m behind) · 15 Y,Y (crossing 56.6 m behind) · 16–19 N,N (R6) · 20 Y,Y | R11 ×3, R3 ×11, R6 ×4 |
 | 5 | Mountain road | 1–4 Y,Y · 5–9 N,N (R7 curve) · 10–11 Y,Y (fog, 70 m: no ban) · 12 N,N (R7 fog, 30 m) · 13–15 Y,N (R11 slope) · 16–17 N,N (R7 + R11 slope) · 18–20 N,N (R6 viaduct) | R7 ×8, R11 ×5, R6 ×3 |
 | 6 | Busy kerb | 1–4 Y,Y · 5–9 N,N (R10) · 10–13 N,N (R8) · 14–16 Y,Y · 17–20 Y,N (R9) | R10 ×5, R8 ×4, R9 ×4 |
 
@@ -153,6 +153,9 @@ Result: **120 / 120 frames give the expected answer.** Every rule fires in at le
 Known simplification: the distances in the frames go down faster than `speed × 200 ms`. At 40 km/h
 the car moves about 2.2 m per frame, so 25 m takes about 11 frames. The scenarios show the approach in
 5–6 frames to keep 20 frames per scenario. The rules use only `rel_dist`, so the decisions do not change.
+After the car passes an element, its distance behind grows at the same pace, and the element stays in the
+frames until it is beyond its ban zone (25 m, or 50 m for the railway crossing). So an element never
+disappears from the sensors while the law still bans stopping because of it.
 
 ## 7. Decision time
 

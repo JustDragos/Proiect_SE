@@ -28,17 +28,21 @@ def approach(typ, thr, bs, le, vis0, vis1, pos='front', ro=''):
     """road_elem that the car approaches: far (>= thr) before bs, inside the
     threshold from bs to le, passed (rel_pos back) after le. The law bans stopping
     before AND after these elements, so a passed element still bans while it is
-    closer than the threshold."""
+    closer than the threshold. Behind the car the distance grows at the same pace
+    as it shrank inside the threshold; pass vis1 = the first frame where the
+    element is behind and past the threshold, so it never vanishes inside the zone."""
     out = {}
     d_bs = thr - 100
+    step = 300 if le == bs else (d_bs - 100) / (le - bs)
     for f in range(vis0, vis1 + 1):
         if f < bs:
             d, p, txt = d_bs + (bs - f) * 300, pos, 'departe'
         elif f <= le:
-            d = d_bs if le == bs else round(d_bs - (d_bs - 100) * (f - bs) / (le - bs))
+            d = d_bs if le == bs else round(d_bs - step * (f - bs))
             p, txt = pos, 'aproape'
         else:
-            d, p, txt = 150 * (f - le), 'back', 'depasit(a), in spate'
+            d, p = round(step * (f - le)) - 100, 'back'
+            txt = 'depasit(a), in spate' + ('' if d < thr else ', dincolo de zona interzisa')
         out[f] = ({'isa': 'road_elem', 'has_type': typ, 'rel_pos': p, 'rel_dist': d},
                   f'{ro} la {d / 100:.1f} m ({p}, {txt})')
     return out
@@ -82,11 +86,12 @@ SCEN[1] = dict(
         static(rng(1, 20), FREE, FREE_RO),
         static(rng(1, 6), car('right_front', 1200), 'masina parcata in dreapta-fata, la 12 m'),
         static(rng(7, 12), attr('no_parking_sign', 500), 'semn "stationarea interzisa"'),
-        # decoy: crosswalk seen far ahead (> 25 m), so R2 must not fire
+        # decoy: crosswalk seen far ahead (> 25 m), so R2 must not fire; the scenario ends before
+        # the car gets within 25 m of it
         {f: ({'isa': 'road_elem', 'has_type': 'crosswalk', 'rel_pos': 'front',
-              'rel_dist': 4200 - 300 * (f - 13)},
-             f'trecere de pietoni departe, la {(4200 - 300 * (f - 13)) / 100:.0f} m (> 25 m, nu conteaza)')
-         for f in rng(13, 16)},
+              'rel_dist': 4200 - 300 * (f - 17)},
+             f'trecere de pietoni departe, la {(4200 - 300 * (f - 17)) / 100:.0f} m (> 25 m, nu conteaza)')
+         for f in rng(17, 20)},
     ],
     expected=seg((1, 6, 'YY'), (7, 12, 'YN'), (13, 20, 'YY')),
 )
@@ -97,12 +102,12 @@ SCEN[2] = dict(
     speed=[45, 45, 44, 42, 40, 38, 36, 34, 34, 36, 40, 42, 42, 40, 38, 36, 36, 38, 42, 45],
     elems=[
         static(rng(1, 20), FREE, FREE_RO),
-        approach('intersection', 2500, 5, 9, 1, 11, ro='intersectie'),
-        approach('crosswalk', 2500, 13, 17, 11, 19, ro='trecere de pietoni'),
+        approach('intersection', 2500, 5, 9, 1, 14, ro='intersectie'),
+        approach('crosswalk', 2500, 15, 18, 13, 20, ro='trecere de pietoni'),
         static(rng(1, 3), car('front', 3000), 'masina in fata, la 30 m'),
     ],
-    # frames 10-11 and 18-19: element just passed (< 25 m behind) still bans (art. 142 e, f)
-    expected=seg((1, 4, 'YY'), (5, 11, 'NN'), (12, 12, 'YY'), (13, 19, 'NN'), (20, 20, 'YY')),
+    # 10-13 and 19-20: element passed but < 25 m behind still bans (art. 142 e, f); 14: 29 m behind, free
+    expected=seg((1, 4, 'YY'), (5, 13, 'NN'), (14, 14, 'YY'), (15, 20, 'NN')),
 )
 
 # 3 - Public transport
@@ -111,12 +116,13 @@ SCEN[3] = dict(
     speed=[40, 40, 40, 38, 36, 34, 32, 30, 30, 30, 32, 34, 34, 36, 38, 40, 40, 38, 36, 34],
     elems=[
         static(rng(1, 20), FREE, FREE_RO),
-        approach('tram_station', 2500, 6, 11, 1, 12, pos='right_front', ro='statie de tramvai'),
+        approach('tram_station', 2500, 6, 11, 1, 17, pos='right_front', ro='statie de tramvai'),
         static(rng(1, 5), car('left_front', 4000, 'tram'), 'tramvai pe banda din stanga, la 40 m'),
         static(rng(12, 14), attr('tram_tracks', 0), 'linii de tramvai pe carosabil'),
         approach('bus_station', 2500, 18, 20, 15, 20, ro='statie de autobuz'),
     ],
-    expected=seg((1, 5, 'YY'), (6, 11, 'NN'), (12, 14, 'NN'), (15, 17, 'YY'), (18, 20, 'NN')),
+    # 12-16: tram station passed but < 25 m behind (art. 142 g); 17: 26.6 m behind, free
+    expected=seg((1, 5, 'YY'), (6, 16, 'NN'), (17, 17, 'YY'), (18, 20, 'NN')),
 )
 
 # 4 - Level crossing and bridge
@@ -125,13 +131,14 @@ SCEN[4] = dict(
     speed=[50, 48, 45, 40, 35, 30, 30, 30, 32, 36, 40, 44, 46, 48, 50, 50, 50, 48, 46, 45],
     elems=[
         static(rng(1, 20), FREE, FREE_RO),
-        approach('railway_level_crossing', 5000, 4, 9, 1, 11, ro='trecere la nivel cu calea ferata'),
+        approach('railway_level_crossing', 5000, 4, 9, 1, 15, ro='trecere la nivel cu calea ferata'),
         static(rng(1, 3), nature('slope', 8000), 'panta usoara, vizibilitate 80 m (buna, dar stationarea in panta e interzisa)'),
-        static(rng(13, 17), nature('bridge', 9000), 'pe pod'),
+        static(rng(16, 19), nature('bridge', 9000), 'pe pod'),
         static(rng(10, 12), car('back', 2000, 'bus'), 'autobuz in spate, la 20 m'),
     ],
-    # frames 1-3: slope bans parking (art. 143 e); 10-11: crossing < 50 m behind still bans (art. 142 b)
-    expected=seg((1, 3, 'YN'), (4, 11, 'NN'), (12, 12, 'YY'), (13, 17, 'NN'), (18, 20, 'YY')),
+    # 1-3: slope bans parking (art. 143 e); 10-14: crossing < 50 m behind still bans (art. 142 b);
+    # 15: 56.6 m behind, free
+    expected=seg((1, 3, 'YN'), (4, 14, 'NN'), (15, 15, 'YY'), (16, 19, 'NN'), (20, 20, 'YY')),
 )
 
 # 5 - Mountain road

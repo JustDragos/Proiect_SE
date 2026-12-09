@@ -49,17 +49,23 @@
 (ag_percept
 	(percept_pobj elem2)
 	(percept_pname isa)
-	(percept_pval road_nature)
+	(percept_pval road_elem)
 )
 
 (ag_percept
 	(percept_pobj elem2)
 	(percept_pname has_type)
-	(percept_pval bridge)
+	(percept_pval railway_level_crossing)
 )
 
 (ag_percept
 	(percept_pobj elem2)
-	(percept_pname has_visibility)
-	(percept_pval 9000)
+	(percept_pname rel_pos)
+	(percept_pval back)
+)
+
+(ag_percept
+	(percept_pobj elem2)
+	(percept_pname rel_dist)
+	(percept_pval 5660)
 )

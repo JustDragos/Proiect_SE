@@ -39,3 +39,27 @@
 	(percept_pname rel_pos)
 	(percept_pval right)
 )
+
+(ag_percept
+	(percept_pobj elem2)
+	(percept_pname partof)
+	(percept_pval ev)
+)
+
+(ag_percept
+	(percept_pobj elem2)
+	(percept_pname isa)
+	(percept_pval road_nature)
+)
+
+(ag_percept
+	(percept_pobj elem2)
+	(percept_pname has_type)
+	(percept_pval bridge)
+)
+
+(ag_percept
+	(percept_pobj elem2)
+	(percept_pname has_visibility)
+	(percept_pval 9000)
+)

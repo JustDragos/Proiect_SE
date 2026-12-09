@@ -79,37 +79,42 @@ cadrul 12:
     senzori:
         viteza 34 km/h
         loc liber la bordura din dreapta
-        statie de tramvai la 1.5 m (back, depasit(a), in spate)
+        statie de tramvai la 3.6 m (back, depasit(a), in spate)
         linii de tramvai pe carosabil
     rezultat: oprire=interzisa, stationare=interzisa   (rezultat asteptat)
 cadrul 13:
     senzori:
         viteza 34 km/h
         loc liber la bordura din dreapta
+        statie de tramvai la 8.2 m (back, depasit(a), in spate)
         linii de tramvai pe carosabil
     rezultat: oprire=interzisa, stationare=interzisa   (rezultat asteptat)
 cadrul 14:
     senzori:
         viteza 36 km/h
         loc liber la bordura din dreapta
+        statie de tramvai la 12.8 m (back, depasit(a), in spate)
         linii de tramvai pe carosabil
     rezultat: oprire=interzisa, stationare=interzisa   (rezultat asteptat)
 cadrul 15:
     senzori:
         viteza 38 km/h
         loc liber la bordura din dreapta
+        statie de tramvai la 17.4 m (back, depasit(a), in spate)
         statie de autobuz la 33.0 m (front, departe)
-    rezultat: oprire=permisa, stationare=permisa   (rezultat asteptat)
+    rezultat: oprire=interzisa, stationare=interzisa   (rezultat asteptat)
 cadrul 16:
     senzori:
         viteza 40 km/h
         loc liber la bordura din dreapta
+        statie de tramvai la 22.0 m (back, depasit(a), in spate)
         statie de autobuz la 30.0 m (front, departe)
-    rezultat: oprire=permisa, stationare=permisa   (rezultat asteptat)
+    rezultat: oprire=interzisa, stationare=interzisa   (rezultat asteptat)
 cadrul 17:
     senzori:
         viteza 40 km/h
         loc liber la bordura din dreapta
+        statie de tramvai la 26.6 m (back, depasit(a), in spate, dincolo de zona interzisa)
         statie de autobuz la 27.0 m (front, departe)
     rezultat: oprire=permisa, stationare=permisa   (rezultat asteptat)
 cadrul 18:

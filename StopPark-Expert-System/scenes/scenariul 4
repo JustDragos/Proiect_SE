@@ -65,40 +65,41 @@ cadrul 10:
     senzori:
         viteza 36 km/h
         loc liber la bordura din dreapta
-        trecere la nivel cu calea ferata la 1.5 m (back, depasit(a), in spate)
+        trecere la nivel cu calea ferata la 8.6 m (back, depasit(a), in spate)
         autobuz in spate, la 20 m
     rezultat: oprire=interzisa, stationare=interzisa   (rezultat asteptat)
 cadrul 11:
     senzori:
         viteza 40 km/h
         loc liber la bordura din dreapta
-        trecere la nivel cu calea ferata la 3.0 m (back, depasit(a), in spate)
+        trecere la nivel cu calea ferata la 18.2 m (back, depasit(a), in spate)
         autobuz in spate, la 20 m
     rezultat: oprire=interzisa, stationare=interzisa   (rezultat asteptat)
 cadrul 12:
     senzori:
         viteza 44 km/h
         loc liber la bordura din dreapta
+        trecere la nivel cu calea ferata la 27.8 m (back, depasit(a), in spate)
         autobuz in spate, la 20 m
-    rezultat: oprire=permisa, stationare=permisa   (rezultat asteptat)
+    rezultat: oprire=interzisa, stationare=interzisa   (rezultat asteptat)
 cadrul 13:
     senzori:
         viteza 46 km/h
         loc liber la bordura din dreapta
-        pe pod
+        trecere la nivel cu calea ferata la 37.4 m (back, depasit(a), in spate)
     rezultat: oprire=interzisa, stationare=interzisa   (rezultat asteptat)
 cadrul 14:
     senzori:
         viteza 48 km/h
         loc liber la bordura din dreapta
-        pe pod
+        trecere la nivel cu calea ferata la 47.0 m (back, depasit(a), in spate)
     rezultat: oprire=interzisa, stationare=interzisa   (rezultat asteptat)
 cadrul 15:
     senzori:
         viteza 50 km/h
         loc liber la bordura din dreapta
-        pe pod
-    rezultat: oprire=interzisa, stationare=interzisa   (rezultat asteptat)
+        trecere la nivel cu calea ferata la 56.6 m (back, depasit(a), in spate, dincolo de zona interzisa)
+    rezultat: oprire=permisa, stationare=permisa   (rezultat asteptat)
 cadrul 16:
     senzori:
         viteza 50 km/h
@@ -115,12 +116,14 @@ cadrul 18:
     senzori:
         viteza 48 km/h
         loc liber la bordura din dreapta
-    rezultat: oprire=permisa, stationare=permisa   (rezultat asteptat)
+        pe pod
+    rezultat: oprire=interzisa, stationare=interzisa   (rezultat asteptat)
 cadrul 19:
     senzori:
         viteza 46 km/h
         loc liber la bordura din dreapta
-    rezultat: oprire=permisa, stationare=permisa   (rezultat asteptat)
+        pe pod
+    rezultat: oprire=interzisa, stationare=interzisa   (rezultat asteptat)
 cadrul 20:
     senzori:
         viteza 45 km/h

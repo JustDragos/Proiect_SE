@@ -61,11 +61,11 @@
 (ag_percept
 	(percept_pobj elem2)
 	(percept_pname rel_pos)
-	(percept_pval back)
+	(percept_pval front)
 )
 
 (ag_percept
 	(percept_pobj elem2)
 	(percept_pname rel_dist)
-	(percept_pval 150)
+	(percept_pval 100)
 )

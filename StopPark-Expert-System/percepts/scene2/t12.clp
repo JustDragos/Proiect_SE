@@ -55,17 +55,17 @@
 (ag_percept
 	(percept_pobj elem2)
 	(percept_pname has_type)
-	(percept_pval crosswalk)
+	(percept_pval intersection)
 )
 
 (ag_percept
 	(percept_pobj elem2)
 	(percept_pname rel_pos)
-	(percept_pval front)
+	(percept_pval back)
 )
 
 (ag_percept
 	(percept_pobj elem2)
 	(percept_pname rel_dist)
-	(percept_pval 2700)
+	(percept_pval 1625)
 )
