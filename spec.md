@@ -161,7 +161,7 @@ Assumptions:
 * Distances and visibility are in **centimetres**; speed in **km/h**.
 * If the rangefinder reports its maximum distance, there is nothing nearby.
 * Detected **free space** on the right is automatically large enough for the car (≥ 3.5 m long, as in the original).
-* Buffers signal entry onto a bridge, a viaduct or under a bridge.
+* Buffers signal entry onto a bridge, a viaduct, under a bridge or into a tunnel.
 * `percept_pobj` can be any object name (`elem1`, `elem2`, …).
 
 ## 5. Fact syntax
@@ -208,7 +208,7 @@ Dominant change versus the overtaking system: fewer vehicle facts, more road-ele
 | `pname` | `pval` |
 |---|---|
 | `has_visibility` | number (cm) |
-| `has_type` | `curve`, `slope`, `fog`, `bridge`, `under_bridge`, `viaduct` |
+| `has_type` | `curve`, `slope`, `fog`, `bridge`, `under_bridge`, `viaduct`, `tunnel` |
 
 *Use `road_nature` exactly — the hyphenated `road-nature` in the old overtaking data must not be copied.*
 
@@ -218,7 +218,7 @@ Dominant change versus the overtaking system: fewer vehicle facts, more road-ele
 |---|---|
 | `rel_dist` | number (cm), optional |
 | `rel_pos` | for `free_space`: `right` (the kerb side the car would stop on) |
-| `has_type` | `tram_tracks`, `no_stopping_sign`, `no_parking_sign`, `free_space`, `discontinuous_strip`, `continuous_strip` |
+| `has_type` | `tram_tracks`, `no_stopping_sign`, `no_parking_sign` (= car inside the sign's zone, art. 66 (6)), `end_of_restriction_sign`, `free_space`, `discontinuous_strip`, `continuous_strip` |
 
 **`isa vehicle`** — kept for realism (parked cars, traffic) but **not used** by any rule in this version
 (`has_type car`, `bus`, `tram`, …; `rel_pos`, `rel_dist`).
@@ -242,10 +242,10 @@ https://legislatie.just.ro/Public/DetaliiDocument/315458 . Every place where sto
 | R3 | `trecere_cale_ferata` | Railway level crossing (art. 142 b) | `road_elem` type `railway_level_crossing`, `rel_pos` ∈ {front, back}, `rel_dist` < 5000 (50 m) | ✗ | ✗ |
 | R4 | `statie_transport_public` | Tram / bus station (art. 142 g) | `road_elem` type `tram_station`, `tram_station_without_shelter` or `bus_station`, `rel_pos` ∈ {front, right_front, back}, `rel_dist` < 2500 | ✗ | ✗ |
 | R5 | `linii_tramvai` | Tram tracks on the carriageway (art. 142 l) | `road_attribute` type `tram_tracks` | ✗ | ✗ |
-| R6 | `pod_pasaj_viaduct` | Bridge, under a bridge / overpass, viaduct (art. 142 c) | `road_nature` type ∈ {`bridge`, `under_bridge`, `viaduct`} | ✗ | ✗ |
+| R6 | `pod_pasaj_viaduct_tunel` | Bridge, under a bridge / overpass, viaduct (art. 142 c), tunnel (art. 141 (7)) | `road_nature` type ∈ {`bridge`, `under_bridge`, `viaduct`, `tunnel`} | ✗ | ✗ |
 | R7 | `vizibilitate_redusa` | Visibility under 50 m (art. 142 d) | any `road_nature` (curve, slope, fog, …) with `has_visibility` < 5000 | ✗ | ✗ |
-| R8 | `semn_oprire_interzisa` | "No stopping" sign (art. 142 a) | `road_attribute` type `no_stopping_sign` | ✗ | ✗ |
-| R9 | `semn_stationare_interzisa` | "No parking" sign (art. 143 b) | `road_attribute` type `no_parking_sign` | ✓ | ✗ |
+| R8 | `semn_oprire_interzisa` | Inside a "no stopping" sign zone (art. 142 a, art. 66 (6)) | `road_attribute` type `no_stopping_sign` | ✗ | ✗ |
+| R9 | `semn_stationare_interzisa` | Inside a "no parking" sign zone (art. 143 b, art. 66 (6)) | `road_attribute` type `no_parking_sign` | ✓ | ✗ |
 | R10 | `fara_loc_pe_dreapta` | No room at the kerb (OUG art. 63 (5)) | the frame contains **no** `road_attribute` `free_space` with `rel_pos right` | ✗ | ✗ |
 | R11 | `panta` | Slope (art. 143 e) | `road_nature` type `slope`, any visibility | ✓ | ✗ |
 
@@ -255,7 +255,10 @@ Default (§3.1): both maneuvers allowed when no rule fires.
 Notes on the design choices:
 
 * **Fog** bans stopping only through R7, when visibility is under 50 m; scenario 5 has fog above 50 m (no ban)
-  and fog under 50 m (ban). Tunnels are not in art. 142–143, so no rule uses them.
+  and fog under 50 m (ban). Tunnels are banned by art. 141 (7), in R6.
+* A sign percept means the car is **inside the sign's zone**, as reported by the map system: from the sign to the
+  next intersection or to an end sign (HG 1391/2006 art. 66 (6)). It is not the sign seen at a distance; the zone
+  ends in the scenarios with an `end_of_restriction_sign` percept, which no rule needs to read.
 * R10 mirrors the "negated pattern" used in the overtaking rules (`not … free_space`).
 * Rules R1–R4 ban **before and after** the element (`front` or `back`) while it is closer than the threshold.
 * Other cases of art. 142–143 (roundabouts, no-overtaking sections, double parking, driveways, reserved lanes,
@@ -269,12 +272,12 @@ frame and the car drives at 30–50 km/h. A segment lists the frames it covers a
 
 | # | Story | Frames → (S, P), cause |
 |---|---|---|
-| 1 | **Residential street.** Free kerb, then a "no parking" sign, then free again. | 1–6 → Y,Y · 7–12 → **Y,N** (R9) · 13–20 → Y,Y (17–20: crosswalk > 25 m ahead, decoy) |
+| 1 | **Residential street.** Free kerb, then a "no parking" sign, then free again. | 1–6 → Y,Y · 7–12 → **Y,N** (R9, no-parking zone) · 13 → Y,Y (end sign closes the zone) · 14–20 → Y,Y (17–20: crosswalk > 25 m ahead, decoy) |
 | 2 | **Junction and crossing.** Intersection ahead, passed, then a pedestrian crossing. | 1–4 → Y,Y · 5–13 → **N,N** (R1, intersection < 25 m ahead or behind) · 14 → Y,Y · 15–20 → **N,N** (R2, crosswalk < 25 m ahead or behind) |
 | 3 | **Public transport.** Tram station ahead, then tram tracks, then a bus station. | 1–5 → Y,Y · 6–16 → **N,N** (R4, tram station < 25 m ahead or behind; 12–14 also R5, tracks) · 17 → Y,Y · 18–20 → **N,N** (R4, bus station) |
 | 4 | **Level crossing and bridge.** Slope, railway crossing, then a bridge. | 1–3 → **Y,N** (R11, slope) · 4–14 → **N,N** (R3, crossing < 50 m ahead or behind) · 15 → Y,Y · 16–19 → **N,N** (R6, bridge) · 20 → Y,Y |
-| 5 | **Mountain road.** Curve with low visibility, fog, a slope, then a viaduct. | 1–4 → Y,Y · 5–9 → **N,N** (R7, curve, visibility 3000) · 10–11 → Y,Y (light fog, visibility 7000, **no rule** — decoy) · 12 → **N,N** (R7, thick fog, visibility 3000) · 13–15 → **Y,N** (R11, slope) · 16–17 → **N,N** (R7 + R11, slope, visibility 2000) · 18–20 → **N,N** (R6, viaduct) |
-| 6 | **Busy kerb.** Parked cars fill the kerb (no free space), then a free kerb with a "no stopping" sign, then free, then a "no parking" sign. | 1–4 → Y,Y · 5–9 → **N,N** (R10, no `free_space right`) · 10–13 → **N,N** (R8, free space present) · 14–16 → Y,Y · 17–20 → **Y,N** (R9) |
+| 5 | **Mountain road.** Curve with low visibility, fog, a slope, a viaduct, then a tunnel. | 1–4 → Y,Y · 5–9 → **N,N** (R7, curve, visibility 3000) · 10–11 → Y,Y (light fog, visibility 7000, **no rule** — decoy) · 12 → **N,N** (R7, thick fog, visibility 3000) · 13–15 → **Y,N** (R11, slope) · 16–17 → **N,N** (R7 + R11, slope, visibility 2000) · 18–19 → **N,N** (R6, viaduct) · 20 → **N,N** (R6, tunnel) |
+| 6 | **Busy kerb.** Parked cars fill the kerb (no free space), then a free kerb with a "no stopping" sign, then free, then a "no parking" sign. | 1–4 → Y,Y · 5–9 → **N,N** (R10, no `free_space right`) · 10–13 → **N,N** (R8 zone, free space present) · 14 → Y,Y (end sign closes the zone) · 15–16 → Y,Y · 17–20 → **Y,N** (R9 zone) |
 
 Coverage: every rule R1–R11 is the cause of at least one segment (R9 twice).
 

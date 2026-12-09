@@ -55,7 +55,7 @@
 (ag_percept
 	(percept_pobj elem2)
 	(percept_pname has_type)
-	(percept_pval viaduct)
+	(percept_pval tunnel)
 )
 
 (ag_percept

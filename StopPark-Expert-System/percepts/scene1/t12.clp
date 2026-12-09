@@ -57,9 +57,3 @@
 	(percept_pname has_type)
 	(percept_pval no_parking_sign)
 )
-
-(ag_percept
-	(percept_pobj elem2)
-	(percept_pname rel_dist)
-	(percept_pval 500)
-)

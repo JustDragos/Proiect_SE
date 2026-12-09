@@ -1,4 +1,4 @@
-scenariul 5: Drum de munte: curba, ceata, panta, viaduct
+scenariul 5: Drum de munte: curba, ceata, panta, viaduct, tunel
 Fiecare cadru are doua parti:
   senzori   = ce detecteaza senzorii. Sunt INTRAREA agentului (faptele din percepts/sceneN/tK.clp).
   rezultat  = raspunsul corect ASTEPTAT: permisa / interzisa. Agentul NU citeste acest fisier;
@@ -122,5 +122,5 @@ cadrul 20:
     senzori:
         viteza 40 km/h
         loc liber la bordura din dreapta
-        pe viaduct
+        in tunel (art. 141 (7))
     rezultat: oprire=interzisa, stationare=interzisa   (rezultat asteptat)

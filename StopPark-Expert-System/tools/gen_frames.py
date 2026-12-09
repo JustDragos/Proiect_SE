@@ -60,6 +60,12 @@ FREE = {'isa': 'road_attribute', 'has_type': 'free_space', 'rel_pos': 'right'}
 FREE_RO = 'loc liber la bordura din dreapta'
 
 
+# A sign percept means "the car is inside the sign's zone": from the sign to the next intersection
+# or to an end sign (HG 1391/2006 art. 66 (6)). The zone ends here with an end sign.
+END = {'isa': 'road_attribute', 'has_type': 'end_of_restriction_sign'}
+END_RO = 'semn "sfarsitul tuturor restrictiilor": zona semnului de mai sus se incheie'
+
+
 def car(pos, dist, typ='car'):
     return {'isa': 'vehicle', 'has_type': typ, 'rel_pos': pos, 'rel_dist': dist}
 
@@ -85,7 +91,9 @@ SCEN[1] = dict(
     elems=[
         static(rng(1, 20), FREE, FREE_RO),
         static(rng(1, 6), car('right_front', 1200), 'masina parcata in dreapta-fata, la 12 m'),
-        static(rng(7, 12), attr('no_parking_sign', 500), 'semn "stationarea interzisa"'),
+        static(rng(7, 7), attr('no_parking_sign'), 'trece de semnul "stationarea interzisa": intra in zona lui'),
+        static(rng(8, 12), attr('no_parking_sign'), 'in zona semnului "stationarea interzisa" (nicio intersectie de la semn)'),
+        static(rng(13, 13), END, END_RO),
         # decoy: crosswalk seen far ahead (> 25 m), so R2 must not fire; the scenario ends before
         # the car gets within 25 m of it
         {f: ({'isa': 'road_elem', 'has_type': 'crosswalk', 'rel_pos': 'front',
@@ -143,7 +151,7 @@ SCEN[4] = dict(
 
 # 5 - Mountain road
 SCEN[5] = dict(
-    title='Drum de munte: curba, ceata, panta, viaduct',
+    title='Drum de munte: curba, ceata, panta, viaduct, tunel',
     speed=[45, 42, 40, 36, 32, 30, 30, 30, 32, 30, 30, 30, 35, 40, 38, 34, 32, 35, 40, 40],
     elems=[
         static(rng(1, 20), FREE, FREE_RO),
@@ -155,7 +163,8 @@ SCEN[5] = dict(
         static(rng(12, 12), nature('fog', 3000), 'ceata deasa, vizibilitate 30 m (sub 50 m)'),
         static(rng(13, 15), nature('slope', 7000), 'panta, vizibilitate 70 m (buna, dar stationarea in panta e interzisa)'),
         static(rng(16, 17), nature('slope', 2000), 'panta, vizibilitate 20 m (redusa)'),
-        static(rng(18, 20), nature('viaduct', 6000), 'pe viaduct'),
+        static(rng(18, 19), nature('viaduct', 6000), 'pe viaduct'),
+        static(rng(20, 20), nature('tunnel', 6000), 'in tunel (art. 141 (7))'),
     ],
     expected=seg((1, 4, 'YY'), (5, 9, 'NN'), (10, 11, 'YY'), (12, 12, 'NN'), (13, 15, 'YN'), (16, 17, 'NN'),
                  (18, 20, 'NN')),
@@ -169,8 +178,11 @@ SCEN[6] = dict(
         static(list(rng(1, 4)) + list(rng(10, 20)), FREE, FREE_RO),
         static(rng(5, 9), car('right', 200), 'masini parcate pe toata bordura din dreapta (fara loc liber)'),
         static(rng(5, 9), car('right_front', 700), 'alta masina parcata in dreapta-fata'),
-        static(rng(10, 13), attr('no_stopping_sign', 300), 'semn "oprirea interzisa"'),
-        static(rng(17, 20), attr('no_parking_sign', 300), 'semn "stationarea interzisa"'),
+        static(rng(10, 10), attr('no_stopping_sign'), 'trece de semnul "oprirea interzisa": intra in zona lui'),
+        static(rng(11, 13), attr('no_stopping_sign'), 'in zona semnului "oprirea interzisa" (nicio intersectie de la semn)'),
+        static(rng(14, 14), END, END_RO),
+        static(rng(17, 17), attr('no_parking_sign'), 'trece de semnul "stationarea interzisa": intra in zona lui'),
+        static(rng(18, 20), attr('no_parking_sign'), 'in zona semnului "stationarea interzisa" (pana la capatul scenariului)'),
     ],
     expected=seg((1, 4, 'YY'), (5, 9, 'NN'), (10, 13, 'NN'), (14, 16, 'YY'), (17, 20, 'YN')),
 )

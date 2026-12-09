@@ -44,42 +44,43 @@ cadrul 7:
     senzori:
         viteza 33 km/h
         loc liber la bordura din dreapta
-        semn "stationarea interzisa"
+        trece de semnul "stationarea interzisa": intra in zona lui
     rezultat: oprire=permisa, stationare=interzisa   (rezultat asteptat)
 cadrul 8:
     senzori:
         viteza 32 km/h
         loc liber la bordura din dreapta
-        semn "stationarea interzisa"
+        in zona semnului "stationarea interzisa" (nicio intersectie de la semn)
     rezultat: oprire=permisa, stationare=interzisa   (rezultat asteptat)
 cadrul 9:
     senzori:
         viteza 32 km/h
         loc liber la bordura din dreapta
-        semn "stationarea interzisa"
+        in zona semnului "stationarea interzisa" (nicio intersectie de la semn)
     rezultat: oprire=permisa, stationare=interzisa   (rezultat asteptat)
 cadrul 10:
     senzori:
         viteza 32 km/h
         loc liber la bordura din dreapta
-        semn "stationarea interzisa"
+        in zona semnului "stationarea interzisa" (nicio intersectie de la semn)
     rezultat: oprire=permisa, stationare=interzisa   (rezultat asteptat)
 cadrul 11:
     senzori:
         viteza 33 km/h
         loc liber la bordura din dreapta
-        semn "stationarea interzisa"
+        in zona semnului "stationarea interzisa" (nicio intersectie de la semn)
     rezultat: oprire=permisa, stationare=interzisa   (rezultat asteptat)
 cadrul 12:
     senzori:
         viteza 34 km/h
         loc liber la bordura din dreapta
-        semn "stationarea interzisa"
+        in zona semnului "stationarea interzisa" (nicio intersectie de la semn)
     rezultat: oprire=permisa, stationare=interzisa   (rezultat asteptat)
 cadrul 13:
     senzori:
         viteza 35 km/h
         loc liber la bordura din dreapta
+        semn "sfarsitul tuturor restrictiilor": zona semnului de mai sus se incheie
     rezultat: oprire=permisa, stationare=permisa   (rezultat asteptat)
 cadrul 14:
     senzori:

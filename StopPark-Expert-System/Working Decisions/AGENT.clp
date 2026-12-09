@@ -141,13 +141,13 @@
     (assert (ag_bel (bel_type moment) (bel_pname stop-banned) (bel_pval yes) (bel_pobj ?obj)))
 )
 
-; R6 - on a bridge, under a bridge / overpass, or on a viaduct (art. 142 c)
-(defrule AGENT::R6-pod_pasaj_viaduct
+; R6 - on a bridge, under a bridge / overpass, on a viaduct (art. 142 c) or in a tunnel (art. 141 (7))
+(defrule AGENT::R6-pod_pasaj_viaduct_tunel
     (timp (valoare ?t))
     (ag_bel (bel_type moment) (bel_pobj ?obj) (bel_pname isa) (bel_pval road_nature))
-    (ag_bel (bel_type moment) (bel_pobj ?obj) (bel_pname has_type) (bel_pval bridge|under_bridge|viaduct))
+    (ag_bel (bel_type moment) (bel_pobj ?obj) (bel_pname has_type) (bel_pval bridge|under_bridge|viaduct|tunnel))
 =>
-    (debug-ban R6-pod_pasaj_viaduct stop-banned ?obj)
+    (debug-ban R6-pod_pasaj_viaduct_tunel stop-banned ?obj)
     (assert (ag_bel (bel_type moment) (bel_pname stop-banned) (bel_pval yes) (bel_pobj ?obj)))
 )
 
@@ -161,7 +161,8 @@
     (assert (ag_bel (bel_type moment) (bel_pname stop-banned) (bel_pval yes) (bel_pobj ?obj)))
 )
 
-; R8 - "no stopping" sign (art. 142 a)
+; R8 - inside the zone of a "no stopping" sign (art. 142 a): from the sign to the next intersection
+;      or end sign (art. 66 (6)); the sensors report the zone, not just the sign
 (defrule AGENT::R8-semn_oprire_interzisa
     (timp (valoare ?t))
     (ag_bel (bel_type moment) (bel_pobj ?obj) (bel_pname isa) (bel_pval road_attribute))
@@ -171,7 +172,7 @@
     (assert (ag_bel (bel_type moment) (bel_pname stop-banned) (bel_pval yes) (bel_pobj ?obj)))
 )
 
-; R9 - "no parking" sign: parking only (art. 143 b)
+; R9 - inside the zone of a "no parking" sign: parking only (art. 143 b, zone as in art. 66 (6))
 (defrule AGENT::R9-semn_stationare_interzisa
     (timp (valoare ?t))
     (ag_bel (bel_type moment) (bel_pobj ?obj) (bel_pname isa) (bel_pval road_attribute))
