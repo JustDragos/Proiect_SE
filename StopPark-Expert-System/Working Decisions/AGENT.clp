@@ -18,12 +18,15 @@
 
 ; Frame start: timer and percepts -> beliefs
 
-; Timer technique credit: Portik Annamaria & Stan Lavinia, CTI 2019
+
 (defrule AGENT::start-decision-timer "measure running time"
   (declare (salience 96))
   (timp (valoare ?t))
 =>
   (assert (tstart (time))))
+
+
+; HERE, HERE, HERE the magic happens.
 
 (defrule AGENT::copy-sensor-facts-into-beliefs "copy each percept into a moment belief to separate pecepts and beliefs"
   (declare (salience 93))

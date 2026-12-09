@@ -41,6 +41,8 @@
     (assert (timp (valoare ?nt)) (load-frame ?nt))
 )
 
+
+; Here we load the sensor data into memory (damn)
 ; Load the frame file, or halt when the scenario has no more frames
 (defrule PERCEPT-MANAGER::load-next-frame-or-stop
     (declare (salience -96))
@@ -51,7 +53,7 @@
     ; probe with open first: in CLIPS 6.4 a failing load-facts does not report failure
     (if (open ?frame frame-probe "r")
      then (close frame-probe)
-          (load-facts ?frame)
+          (load-facts ?frame) ; the sensor facts of this frame enter the working memory here
      else (printout t "   PERCEPT-MANAGER: no frame t" ?nt ".clp - end of scenario" crlf)
           (halt))
 )

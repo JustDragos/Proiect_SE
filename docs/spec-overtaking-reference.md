@@ -365,4 +365,3 @@ completed.*
    <https://e-juridic.manager.ro/codul-rutier/capitol-5/sectiune-2/subsectiune-3/> — source of the overtaking
    rules in §6.
 2. CLIPS 6.x reference manual (modules, `defrule` salience, `load-facts`, `time`).
-3. Time-measurement technique credited in `AddMomentBelifsGetStartTime.clp`: Portik Annamaria & Stan Lavinia, CTI 2019.

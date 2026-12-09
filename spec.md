@@ -399,4 +399,3 @@ second; documentation sections written by whoever wrote the corresponding part, 
 2. Overtaking Expert System (reference implementation in `Overtaking-Expert-System/`) — architecture, fact
    syntax, timing method.
 3. CLIPS 6.x reference manual (modules, salience, `load-facts`, `time`).
-4. Time-measurement technique credited in `Working Decisions/AGENT.clp` (`start-decision-timer`): Portik Annamaria & Stan Lavinia, CTI 2019.
